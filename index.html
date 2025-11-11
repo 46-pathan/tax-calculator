@@ -1,0 +1,4596 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Texas Property Tax Savings Calculator - Get Your Approval Code</title>
+    <!--
+    Google Maps API Integration (OPTIONAL)
+    To enable address autocomplete:
+    1. Get your API key from https://console.cloud.google.com/
+    2. Enable the Places API
+    3. Uncomment the line below and replace YOUR_API_KEY with your actual key
+    -->
+    <script async defer
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDuiEXBSx_f6c2i12ZXs6XxcaDFIEUYpA0&libraries=places&callback=initAutocomplete"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        .savings-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-header h1 {
+            font-size: 2.8rem;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .section-header p {
+            font-size: 1.3rem;
+            color: #6c757d;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .calculator-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            background: #e9ecef;
+            height: 6px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            width: 20%;
+            transition: width 0.5s ease;
+        }
+
+        .calculator-content {
+            padding: 40px;
+        }
+
+        /* Step styles */
+        .step {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .step-header {
+            margin-bottom: 30px;
+        }
+
+        .step-number {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 35px;
+            font-weight: 700;
+            margin-right: 10px;
+        }
+
+        .step-title {
+            font-size: 1.5rem;
+            color: #2c3e50;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #495057;
+            font-size: 0.95rem;
+        }
+
+        .input-group input,
+        .input-group select {
+            padding: 14px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* Currency Input Styling */
+        .currency-input-wrapper {
+            position: relative;
+        }
+
+        .currency-symbol {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .currency-input {
+            padding-left: 30px !important;
+        }
+
+        /* County Autocomplete */
+        .autocomplete-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid #e9ecef;
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+
+        .autocomplete-item {
+            padding: 10px 14px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .autocomplete-item:hover {
+            background: #f8f9fa;
+        }
+
+        .autocomplete-item.selected {
+            background: #667eea;
+            color: white;
+        }
+
+        /* Radio Button Styles */
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .radio-option:hover {
+            border-color: #667eea;
+            background: white;
+        }
+
+        .radio-option input[type="radio"] {
+            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .radio-option.selected {
+            background: white;
+            border-color: #667eea;
+        }
+
+        .radio-label {
+            flex: 1;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        /* Age Input Section */
+        .age-input-section {
+            display: none;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            animation: fadeIn 0.5s;
+        }
+
+        .age-input-section.show {
+            display: block;
+        }
+
+        /* Tax Exemption Info Box */
+        .exemption-info {
+            display: none;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .exemption-info.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        .exemption-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .exemption-description {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .exemption-link {
+            background: white;
+            color: #f5576c;
+            padding: 12px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+
+        .exemption-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Action Button */
+        .action-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 200px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Savings Display */
+        .savings-box {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .savings-label {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            opacity: 0.95;
+        }
+
+        .savings-amount {
+            font-size: 4rem;
+            font-weight: 700;
+            margin: 15px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .savings-disclaimer {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            font-style: italic;
+        }
+
+        /* Term Options with Payment Display */
+        .term-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .term-option {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .term-option.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .term-option:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .term-years {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .term-label {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .term-payment {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2c3e50;
+            border-top: 1px solid #e9ecef;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+
+        .term-option.selected .term-payment {
+            color: white;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* New Term Layout Styles */
+        .term-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+
+        .term-info-box {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .term-info-box h3 {
+            color: #2c3e50;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        .term-info-box p {
+            color: #495057;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .term-info-box ul {
+            list-style-type: disc;
+        }
+
+        .term-info-box li {
+            margin: 5px 0;
+        }
+
+        .term-options-top {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .term-options-bottom {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .term-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .term-options-top {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .term-options-bottom {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Legal Footer Styles */
+        .legal-footer {
+            background: #1a1f2e;
+            color: #b8c1d0;
+            padding: 60px 0 30px;
+            margin-top: 100px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 40px;
+        }
+
+        .footer-section {
+            margin-bottom: 30px;
+        }
+
+        .footer-section.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .footer-section h4 {
+            color: white;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .footer-section p {
+            margin-bottom: 12px;
+            color: #b8c1d0;
+        }
+
+        .license-info {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid #667eea;
+        }
+
+        .government-disclaimer {
+            background: rgba(238, 90, 111, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid #ee5a6f;
+            margin-top: 15px;
+        }
+
+        .apr-disclosure {
+            background: rgba(56, 239, 125, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid #38ef7d;
+        }
+
+        .rate-details {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        .penalty-disclaimer {
+            color: #ffc107;
+            font-size: 0.85rem;
+            font-style: italic;
+            padding: 12px;
+            background: rgba(255, 193, 7, 0.1);
+            border-radius: 6px;
+        }
+
+        .footer-link {
+            color: #667eea;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .footer-link:hover {
+            color: #38ef7d;
+            text-decoration: underline;
+        }
+
+        .equal-housing {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .equal-housing-logo {
+            font-size: 2rem;
+        }
+
+        .disclosure-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .disclosure-item {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .disclosure-item strong {
+            color: white;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .texas-notice {
+            background: rgba(255, 193, 7, 0.05);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+            margin-bottom: 20px;
+        }
+
+        .texas-notice p {
+            margin-bottom: 10px;
+        }
+
+        .texas-notice .notice-text {
+            color: #e9ecef;
+            font-size: 0.85rem;
+            line-height: 1.7;
+            padding-left: 20px;
+        }
+
+        .footer-bottom {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding-top: 30px;
+            margin-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #8b95a7;
+            font-size: 0.8rem;
+        }
+
+        .footer-bottom p {
+            margin: 5px 0;
+        }
+
+        .last-updated {
+            color: #6c757d;
+            font-style: italic;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .footer-container {
+                grid-template-columns: 1fr;
+            }
+
+            .disclosure-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Trust Bar Styles */
+        .trust-bar {
+            background: linear-gradient(90deg, #1a1f2e 0%, #2c3e50 100%);
+            padding: 12px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .trust-bar-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .trust-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .trust-icon {
+            font-size: 1.1rem;
+            color: #38ef7d;
+        }
+
+        .trust-text {
+            color: #e9ecef;
+            font-weight: 500;
+        }
+
+        /* Adjust body padding to account for fixed trust bar */
+        body {
+            padding-top: 50px;
+        }
+
+        @media (max-width: 768px) {
+            .trust-bar-container {
+                gap: 15px;
+                font-size: 0.8rem;
+            }
+
+            .trust-item {
+                font-size: 0.8rem;
+            }
+
+            body {
+                padding-top: 70px;
+            }
+        }
+
+        /* Real-time Activity Notifications */
+        .activity-notification {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 999;
+            animation: slideInLeft 0.5s ease, fadeOut 0.5s ease 4.5s forwards;
+            max-width: 350px;
+        }
+
+        .activity-icon {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-text {
+            font-size: 0.9rem;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        .activity-time {
+            font-size: 0.75rem;
+            color: #6c757d;
+            margin-top: 2px;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+        }
+
+        /* Exit Intent Modal */
+        .exit-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 10000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .exit-modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .exit-modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            text-align: center;
+            animation: scaleIn 0.3s ease;
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .exit-modal-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .exit-modal-title {
+            font-size: 2rem;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .exit-modal-text {
+            font-size: 1.1rem;
+            color: #495057;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .exit-modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .exit-stay-btn {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 14px 30px;
+            border-radius: 50px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .exit-leave-btn {
+            background: #e9ecef;
+            color: #6c757d;
+            padding: 14px 30px;
+            border-radius: 50px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        /* Countdown Timer to July 1st */
+        .deadline-banner {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            position: sticky;
+            top: 50px;
+            z-index: 900;
+            box-shadow: 0 2px 10px rgba(238, 90, 111, 0.3);
+        }
+
+        .deadline-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .deadline-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .deadline-timer {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .time-unit {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        .time-number {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .time-label {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        /* FAQ Accordion */
+        .faq-section {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            margin: 50px auto;
+            max-width: 900px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .faq-title {
+            text-align: center;
+            font-size: 2rem;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+
+        .faq-item {
+            border-bottom: 1px solid #e9ecef;
+            padding: 20px 0;
+        }
+
+        .faq-question {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            transition: color 0.3s ease;
+        }
+
+        .faq-question:hover {
+            color: #667eea;
+        }
+
+        .faq-toggle {
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .faq-item.active .faq-toggle {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            color: #495057;
+            line-height: 1.6;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 500px;
+            padding-top: 15px;
+        }
+
+        /* Spanish Language Notice */
+        .language-notice {
+            background: #f8f9fa;
+            padding: 10px 20px;
+            text-align: center;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .language-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .language-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Security Badges Section */
+        .security-badges {
+            background: #f8f9fa;
+            padding: 60px 20px;
+            text-align: center;
+            margin-top: 80px;
+        }
+
+        .badges-container h3 {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+        }
+
+        .badges-grid {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+
+        .badge-item {
+            opacity: 0.8;
+            transition: all 0.3s ease;
+        }
+
+        .badge-item:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .badge-item img {
+            max-width: 120px;
+            height: auto;
+        }
+
+        .security-note {
+            color: #495057;
+            font-size: 1.05rem;
+            margin-top: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            display: inline-block;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Calendar Styles */
+        .calendar-container {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+        }
+
+        .calendar-note {
+            background: #fff3cd;
+            color: #856404;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+
+        .calendar-day {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .calendar-day:hover:not(.disabled) {
+            background: #667eea;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .calendar-day.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .calendar-day.disabled {
+            background: #f8f9fa;
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .calendar-day.header {
+            font-weight: 700;
+            background: transparent;
+            cursor: default;
+        }
+
+        /* Lead Form */
+        .lead-form {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+
+        /* Approval Box */
+        .approval-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .approval-label {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .approval-code {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: 5px;
+            margin: 15px 0;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .approval-note {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Lead Magnet */
+        .lead-magnet {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 30px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lead-magnet::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .lead-magnet-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .ebook-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .ebook-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .ebook-description {
+            margin-bottom: 20px;
+            opacity: 0.95;
+        }
+
+        .download-btn {
+            background: white;
+            color: #f5576c;
+            padding: 14px 35px;
+            border-radius: 50px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+            border: none;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Loan Officer Introduction Styles */
+        .loan-officer-intro {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            animation: fadeIn 0.5s;
+        }
+
+        .officer-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f8f9fa;
+        }
+
+        .officer-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+        }
+
+        .officer-info h3 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-size: 1.4rem;
+        }
+
+        .officer-info p {
+            color: #6c757d;
+            font-size: 1.05rem;
+            margin: 0;
+        }
+
+        .credentials-grid {
+            display: grid;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .credential {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .credential:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .credential-icon {
+            font-size: 1.5rem;
+            margin-right: 15px;
+        }
+
+        .credential-text {
+            color: #495057;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .contact-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 25px 0;
+        }
+
+        .phone-link {
+            display: inline-block;
+            background: white;
+            color: #667eea;
+            padding: 12px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin: 15px 0;
+            transition: all 0.3s ease;
+        }
+
+        .phone-link:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .schedule-btn {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .schedule-btn:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+            transform: translateY(-2px);
+        }
+
+        /* Process Timeline Styles */
+        .process-timeline {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+
+        .process-timeline h3 {
+            color: #2c3e50;
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 40px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 20px;
+            bottom: 20px;
+            width: 2px;
+            background: #dee2e6;
+        }
+
+        .timeline-item {
+            display: flex;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .timeline-number {
+            position: absolute;
+            left: -40px;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .timeline-content {
+            flex: 1;
+            padding-left: 20px;
+        }
+
+        .timeline-content strong {
+            display: block;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-size: 1.05rem;
+        }
+
+        .timeline-content p {
+            color: #6c757d;
+            font-size: 0.95rem;
+            margin: 0;
+        }
+
+        .timeline-note {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 0.95rem;
+        }
+
+        .timeline-summary {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 1.05rem;
+            text-align: center;
+            border-left: 4px solid #667eea;
+        }
+
+        /* Disclosures Styles */
+        .disclosures {
+            background: #f8f9fa;
+            border-left: 4px solid #6c757d;
+            padding: 20px;
+            margin: 30px 0;
+            border-radius: 5px;
+        }
+
+        .disclosures h4 {
+            color: #495057;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+
+        .disclosures ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .disclosures li {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .disclosures li::before {
+            content: 'â€¢';
+            position: absolute;
+            left: 0;
+            color: #667eea;
+        }
+
+        /* Processing Screen Styles */
+        .processing-screen {
+            display: none;
+            text-align: center;
+            padding: 60px 20px;
+            animation: fadeIn 0.5s;
+        }
+
+        .processing-screen.active {
+            display: block;
+        }
+
+        .processing-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 30px;
+            border: 4px solid #e9ecef;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .processing-title {
+            font-size: 1.8rem;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .processing-message {
+            font-size: 1.1rem;
+            color: #6c757d;
+            margin-bottom: 25px;
+        }
+
+        .processing-steps {
+            max-width: 500px;
+            margin: 0 auto;
+            text-align: left;
+        }
+
+        .processing-step {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            opacity: 0.5;
+            transition: all 0.3s ease;
+        }
+
+        .processing-step.active {
+            opacity: 1;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .processing-step.complete {
+            opacity: 1;
+        }
+
+        .processing-check {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            margin-right: 15px;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .processing-step.active .processing-check {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        .processing-step.complete .processing-check {
+            background: #38ef7d;
+            color: white;
+        }
+
+        .processing-text {
+            flex: 1;
+            color: #495057;
+        }
+
+        .phone-link-inline {
+            display: inline-block;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 700;
+            padding: 8px 16px;
+            border: 2px solid #667eea;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            margin: 10px 0;
+        }
+
+        .phone-link-inline:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .contact-options {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Disability and Bankruptcy Sections */
+        .disability-section,
+        .bankruptcy-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .disability-section.show,
+        .bankruptcy-section.show {
+            opacity: 1;
+            max-height: 500px;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Bankruptcy Warning Styles */
+        .bankruptcy-warning {
+            display: none;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            text-align: center;
+            animation: fadeIn 0.5s;
+        }
+
+        .bankruptcy-warning.show {
+            display: block;
+        }
+
+        .warning-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .warning-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .warning-content {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .warning-link {
+            display: inline-block;
+            background: white;
+            color: #ee5a6f;
+            padding: 12px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .warning-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Exemption Message Styles */
+        .exemption-message {
+            display: none;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            text-align: center;
+            animation: fadeIn 0.5s;
+        }
+
+        .exemption-message.show {
+            display: block;
+        }
+
+        .exemption-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .exemption-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .exemption-content {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .exemption-link {
+            display: inline-block;
+            background: white;
+            color: #11998e;
+            padding: 12px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .exemption-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Savings Breakdown Table Styles */
+        .savings-breakdown {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .breakdown-warning {
+            background: #fff3cd;
+            color: #856404;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .breakdown-warning h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: #856404;
+        }
+
+        .breakdown-warning p {
+            margin: 5px 0;
+            font-size: 0.95rem;
+        }
+
+        .breakdown-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .breakdown-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .breakdown-table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .breakdown-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 0.9rem;
+        }
+
+        .breakdown-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .breakdown-table .month-col {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .breakdown-table .payment-col {
+            color: #38ef7d;
+            font-weight: 600;
+        }
+
+        .breakdown-table .penalty-col {
+            color: #ee5a6f;
+        }
+
+        .breakdown-table .july-row {
+            background: #fff3cd;
+        }
+
+        .breakdown-table .july-row td {
+            font-weight: 600;
+        }
+
+        .breakdown-table .totals-row {
+            background: #f8f9fa;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .breakdown-table .totals-row td {
+            padding: 20px 15px;
+            border-top: 2px solid #dee2e6;
+        }
+
+        .savings-highlight {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .savings-highlight-amount {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .savings-highlight-label {
+            font-size: 1rem;
+            opacity: 0.95;
+            margin-bottom: 20px;
+        }
+
+        /* Savings Calculation Styles */
+        .savings-calculation {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        .calc-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            font-size: 1.05rem;
+        }
+
+        .calc-row.total {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .calc-label {
+            text-align: left;
+        }
+
+        .calc-value {
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .calc-value.minus {
+            color: #ffcccb;
+        }
+
+        .calc-divider {
+            height: 2px;
+            background: rgba(255, 255, 255, 0.3);
+            margin: 10px 0;
+        }
+
+        /* Navigation Buttons */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 20px;
+        }
+
+        .nav-btn {
+            padding: 14px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .back-btn {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+
+        .back-btn:hover {
+            background: #dee2e6;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+            max-width: 300px;
+        }
+
+        .next-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .next-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .section-header h1 {
+                font-size: 2rem;
+            }
+
+            .savings-amount {
+                font-size: 3rem;
+            }
+
+            .term-options {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+            }
+
+            .back-btn,
+            .next-btn {
+                width: 100%;
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Language Notice -->
+    <div class="language-notice">
+        ðŸŒ Â¿Habla espaÃ±ol? <a href="#" class="language-link" onclick="requestSpanishVersion()">Haga clic aquÃ­ para
+            la versiÃ³n en espaÃ±ol</a>
+    </div>
+
+    <!-- Trust Bar -->
+    <div class="trust-bar">
+        <div class="trust-bar-container">
+            <div class="trust-item">
+                <span class="trust-icon">âœ“</span>
+                <span class="trust-text">Licensed Texas Property Tax Lender</span>
+            </div>
+            <div class="trust-item">
+                <span class="trust-icon">ðŸ¦</span>
+                <span class="trust-text">NMLS #123456</span>
+            </div>
+            <div class="trust-item">
+                <span class="trust-icon">â­</span>
+                <span class="trust-text">A+ BBB Rating</span>
+            </div>
+            <div class="trust-item">
+                <span class="trust-icon">ðŸ”’</span>
+                <span class="trust-text">256-bit SSL Secured</span>
+            </div>
+            <div class="trust-item">
+                <span class="trust-icon">ðŸ˜ï¸</span>
+                <span class="trust-text">2,847 Texas Families Helped</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deadline Countdown Banner -->
+    <div class="deadline-banner">
+        <div class="deadline-content">
+            <span class="deadline-text">âš ï¸ July 1st Deadline - 20% Attorney Fees Added After This Date!</span>
+            <div class="deadline-timer" id="deadlineTimer">
+                <div class="time-unit">
+                    <div class="time-number" id="days">--</div>
+                    <div class="time-label">Days</div>
+                </div>
+                <div class="time-unit">
+                    <div class="time-number" id="hours">--</div>
+                    <div class="time-label">Hours</div>
+                </div>
+                <div class="time-unit">
+                    <div class="time-number" id="minutes">--</div>
+                    <div class="time-label">Minutes</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="savings-section">
+        <div class="section-header">
+            <h1>Calculate Your Property Tax Savings</h1>
+            <p>See how much you could save in your first year with a property tax loan</p>
+        </div>
+
+        <div class="calculator-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+
+            <div class="calculator-content">
+                <!-- Step 1: Initial Input Form -->
+                <div class="step active" id="step1">
+                    <div class="step-header">
+                        <span class="step-number">1</span>
+                        <span class="step-title">Enter Your Property Information</span>
+                    </div>
+
+                    <div class="input-grid">
+                        <div class="input-group">
+                            <label for="taxOwed">Property Taxes Owed</label>
+                            <div class="currency-input-wrapper">
+                                <span class="currency-symbol">$</span>
+                                <input type="text" id="taxOwed" class="currency-input" placeholder="5,000.00" required>
+                            </div>
+                        </div>
+
+                        <div class="input-group" style="position: relative;">
+                            <label for="county">County Property Located In</label>
+                            <input type="text" id="county" placeholder="Start typing Texas county..." required
+                                autocomplete="off">
+                            <div class="autocomplete-dropdown" id="countyDropdown"></div>
+                        </div>
+
+                        <div class="input-group full-width">
+                            <label for="address">Subject Property Address</label>
+                            <input type="text" id="address" placeholder="Start typing address..." required>
+                        </div>
+                    </div>
+
+                    <div class="radio-group">
+                        <div class="radio-option" onclick="selectHomestead(this, 'yes')">
+                            <input type="radio" name="homestead" value="yes" id="homestead-yes">
+                            <label for="homestead-yes" class="radio-label">Is this currently your homestead - do you
+                                live in this property now?</label>
+                        </div>
+                        <div class="radio-option" onclick="selectHomestead(this, 'no')">
+                            <input type="radio" name="homestead" value="no" id="homestead-no">
+                            <label for="homestead-no" class="radio-label">This property is non-homestead - I do not
+                                currently live at this address</label>
+                        </div>
+                    </div>
+
+                    <div class="age-input-section" id="ageSection">
+                        <p style="margin-bottom: 15px; font-weight: 600;">Please provide the birthdate of the oldest
+                            owner on the deed/title:</p>
+                        <div class="input-group">
+                            <label for="birthdate">Birthdate</label>
+                            <input type="date" id="birthdate" max="" onblur="checkAgeExemption()">
+                        </div>
+                    </div>
+
+                    <!-- Disability Question (Shows after homestead selection) -->
+                    <div class="disability-section" id="disabilitySection">
+                        <p style="margin-bottom: 15px; font-weight: 600; color: #495057;">Are any of the owners on the
+                            deed/title to the property receiving SSI disability income or disabled in any way?</p>
+                        <div class="radio-group">
+                            <div class="radio-option" onclick="selectDisability(this, 'no')">
+                                <input type="radio" name="disability" value="no" id="disability-no">
+                                <label for="disability-no" class="radio-label">No, no owners are receiving disability
+                                    benefits</label>
+                            </div>
+                            <div class="radio-option" onclick="selectDisability(this, 'yes')">
+                                <input type="radio" name="disability" value="yes" id="disability-yes">
+                                <label for="disability-yes" class="radio-label">Yes, one or more owners receive
+                                    disability benefits</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bankruptcy Question (Shows after disability question) -->
+                    <div class="bankruptcy-section" id="bankruptcySection">
+                        <p style="margin-bottom: 15px; font-weight: 600; color: #495057;">Are you currently in
+                            bankruptcy at the time of this application?</p>
+                        <div class="radio-group">
+                            <div class="radio-option" onclick="selectBankruptcy(this, 'no')">
+                                <input type="radio" name="bankruptcy" value="no" id="bankruptcy-no">
+                                <label for="bankruptcy-no" class="radio-label">No, I am not currently in
+                                    bankruptcy</label>
+                            </div>
+                            <div class="radio-option" onclick="selectBankruptcy(this, 'yes')">
+                                <input type="radio" name="bankruptcy" value="yes" id="bankruptcy-yes">
+                                <label for="bankruptcy-yes" class="radio-label">Yes, I am currently in bankruptcy
+                                    proceedings</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bankruptcy Warning Message -->
+                    <div class="bankruptcy-warning" id="bankruptcyWarning" style="display: none;">
+                        <div class="warning-icon">âš ï¸</div>
+                        <div class="warning-title">Unable to Proceed with Application</div>
+                        <div class="warning-content">
+                            <p>Unfortunately, if you are actively in bankruptcy, you cannot enter into any legally
+                                binding contractual agreements until your bankruptcy is officially discharged.</p>
+                            <p style="margin-top: 15px;">Please return to complete your application after your
+                                bankruptcy has been discharged. We'll be here to help you then.</p>
+                        </div>
+                        <a href="https://www.uscourts.gov/services-forms/bankruptcy" target="_blank"
+                            class="warning-link">Learn More About Bankruptcy Discharge â†’</a>
+                    </div>
+
+                    <!-- Age Exemption Message -->
+                    <div class="exemption-message" id="ageExemptionMessage" style="display: none;">
+                        <div class="exemption-icon">ðŸŽ‰</div>
+                        <div class="exemption-title">Great News! You Qualify for Tax Exemptions</div>
+                        <div class="exemption-content">
+                            <p>Based on your age (63.5 or older), you may qualify for Texas property tax exemptions and
+                                deferrals that can save you more money than a property tax loan. The state of Texas
+                                offers significant tax relief for senior homeowners.</p>
+                            <p style="margin-top: 15px;">These exemptions can freeze your property taxes and provide
+                                substantial savings without the need for a loan.</p>
+                        </div>
+                        <a href="https://comptroller.texas.gov/taxes/property-tax/exemptions/age65older-disabled.php"
+                            target="_blank" class="exemption-link">Learn About Your Tax Exemptions â†’</a>
+                    </div>
+
+                    <!-- Disability Exemption Message -->
+                    <div class="exemption-message" id="disabilityExemptionMessage" style="display: none;">
+                        <div class="exemption-icon">ðŸŽ‰</div>
+                        <div class="exemption-title">Great News! You Qualify for Tax Exemptions</div>
+                        <div class="exemption-content">
+                            <p>Based on your disability status, you qualify for Texas property tax exemptions and
+                                deferrals that can save you more money than a property tax loan. The state of Texas
+                                offers significant tax relief for homeowners with disabilities.</p>
+                            <p style="margin-top: 15px;">These exemptions can provide substantial savings without the
+                                need for a loan.</p>
+                        </div>
+                        <a href="https://comptroller.texas.gov/taxes/property-tax/exemptions/age65older-disabled.php"
+                            target="_blank" class="exemption-link">Learn About Your Tax Exemptions â†’</a>
+                    </div>
+
+                    <div style="text-align: center;">
+                        <button class="action-btn" onclick="calculateSavings()">Calculate My Savings â†’</button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Savings Display -->
+                <div class="step" id="step2">
+                    <div class="step-header">
+                        <span class="step-number">2</span>
+                        <span class="step-title">Your Potential First-Year Savings</span>
+                    </div>
+
+                    <div class="savings-box">
+                        <div class="savings-label">You Could Save</div>
+                        <div class="savings-amount" id="savingsAmount">$2,847</div>
+                        <div class="savings-disclaimer">*Based on first-year savings vs. county penalties & fees</div>
+                    </div>
+
+                    <!-- Savings Breakdown Table -->
+                    <div class="savings-breakdown">
+                        <div class="breakdown-warning">
+                            <h3>âš ï¸ The True Cost Comparison</h3>
+                            <p><strong>July 1st:</strong> Texas counties add 20% attorney fees to your balance.</p>
+                            <p><strong>After July:</strong> Risk of lawsuit, liens, and potential foreclosure
+                                proceedings.</p>
+                            <p><strong>Bottom Line:</strong> Pay $662 in interest or $4,753 in penaltiesâ€”your choice.
+                            </p>
+                        </div>
+
+                        <table class="breakdown-table">
+                            <thead>
+                                <tr>
+                                    <th>Month</th>
+                                    <th>Your Interest Cost<br>(12% APR on $10,000)</th>
+                                    <th>County Penalties & Growing Balance<br>(If You Don't Pay)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="breakdownTableBody">
+                                <tr>
+                                    <td class="month-col">February</td>
+                                    <td class="payment-col">$55.16</td>
+                                    <td class="penalty-col">$700.00 (7% penalty)<br>Balance: $10,700.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="month-col">March</td>
+                                    <td class="payment-col">$55.16</td>
+                                    <td class="penalty-col">$214.00 (2% penalty)<br>Balance: $10,914.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="month-col">April</td>
+                                    <td class="payment-col">$55.16</td>
+                                    <td class="penalty-col">$218.28 (2% penalty)<br>Balance: $11,132.28</td>
+                                </tr>
+                                <tr>
+                                    <td class="month-col">May</td>
+                                    <td class="payment-col">$55.16</td>
+                                    <td class="penalty-col">$222.65 (2% penalty)<br>Balance: $11,354.93</td>
+                                </tr>
+                                <tr>
+                                    <td class="month-col">June</td>
+                                    <td class="payment-col">$55.16</td>
+                                    <td class="penalty-col">$227.10 (2% penalty)<br>Balance: $11,582.02</td>
+                                </tr>
+                                <tr class="july-row">
+                                    <td class="month-col">July*</td>
+                                    <td class="payment-col">$55.16</td>
+                                    <td class="penalty-col">$2,316.40 (20% attorney fee)<br>Balance: $13,898.43</td>
+                                </tr>
+                                <tr>
+                                    <td class="month-col">August</td>
+                                    <td class="payment-col">$55.16</td>
+                                    <td class="penalty-col">$138.98 (1% penalty)<br>Balance: $14,037.41</td>
+                                </tr>
+                                <tr>
+                                    <td class="month-col">September</td>
+                                    <td class="payment-col">$55.16</td>
+                                    <td class="penalty-col">$140.37 (1% penalty)<br>Balance: $14,177.79</td>
+                                </tr>
+                                <tr>
+                                    <td class="month-col">October</td>
+                                    <td class="payment-col">$55.16</td>
+                                    <td class="penalty-col">$141.78 (1% penalty)<br>Balance: $14,319.57</td>
+                                </tr>
+                                <tr>
+                                    <td class="month-col">November</td>
+                                    <td class="payment-col">$55.16</td>
+                                    <td class="penalty-col">$143.20 (1% penalty)<br>Balance: $14,462.76</td>
+                                </tr>
+                                <tr>
+                                    <td class="month-col">December</td>
+                                    <td class="payment-col">$55.16</td>
+                                    <td class="penalty-col">$144.63 (1% penalty)<br>Balance: $14,607.39</td>
+                                </tr>
+                                <tr>
+                                    <td class="month-col">January</td>
+                                    <td class="payment-col">$55.16</td>
+                                    <td class="penalty-col">$146.07 (1% penalty)<br>Balance: $14,753.46</td>
+                                </tr>
+                                <tr class="totals-row">
+                                    <td>YEAR 1 TOTALS</td>
+                                    <td class="payment-col">$661.92</td>
+                                    <td class="penalty-col">$4,753.46<br>Final Balance: $14,753.46 (47.5% rate)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <p style="margin-top: 15px; font-size: 0.9rem; color: #6c757d; text-align: center;">
+                            * July marks when Texas counties typically impose 20% attorney collection fees
+                        </p>
+
+                        <div class="savings-highlight">
+                            <div class="savings-highlight-label">Your Total First-Year Savings Calculation</div>
+                            <div class="savings-calculation">
+                                <div class="calc-row">
+                                    <span class="calc-label">County penalties if unpaid (47.5%):</span>
+                                    <span class="calc-value" id="penaltyAmount">$4,753.46</span>
+                                </div>
+                                <div class="calc-row">
+                                    <span class="calc-label">Your interest cost (12% APR):</span>
+                                    <span class="calc-value minus" id="loanPayments">- $661.92</span>
+                                </div>
+                                <div class="calc-divider"></div>
+                                <div class="calc-row total">
+                                    <span class="calc-label">Your Net Savings:</span>
+                                    <span class="calc-value" id="netSavings">$4,091.54</span>
+                                </div>
+                            </div>
+                            <p style="margin-top: 15px; font-size: 0.9rem; opacity: 0.9;">
+                                By using our loan, you pay just $662 in interest to avoid $4,753 in penaltiesâ€”that's
+                                over $4,000 saved!
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="nav-buttons">
+                        <button class="nav-btn back-btn" onclick="goToStep(1)">â† Back</button>
+                        <button class="nav-btn next-btn" onclick="goToStep(3)">Select Loan Term â†’</button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Loan Term Selection / Tax Exemption Info -->
+                <div class="step" id="step3">
+                    <div class="step-header">
+                        <span class="step-number">3</span>
+                        <span class="step-title">Choose Your Loan Term</span>
+                    </div>
+
+                    <div id="termSelectionArea">
+                        <div class="term-info-grid">
+                            <!-- Left side info box -->
+                            <div class="term-info-box">
+                                <h3>Payment Terms That Prioritize You</h3>
+                                <p><strong>Smart Flexibility</strong> You're only required to meet the set monthly
+                                    minimum. Pay more anytime, and the extra goes directly to reducing your
+                                    principalâ€”shrinking interest over time. <strong>No pre-payment penalty</strong>
+                                    means you control the pace, not the lender.</p>
+
+                                <p style="margin-top: 15px;"><strong>Inclusive Lending Features</strong></p>
+                                <ul style="margin: 10px 0; padding-left: 20px; color: #6c757d;">
+                                    <li><strong>$0 Down Required</strong> Opens access to financing for those without
+                                        savings or upfront cashâ€”especially first-time borrowers or financially
+                                        underserved groups.</li>
+                                    <li><strong>No Credit Bureau Reporting</strong> Protects your credit score from
+                                        potential late payments. Ideal for those with low or no credit. Note: timely
+                                        payments won't boost your score either, so this product trades credit-building
+                                        for privacy and protection.</li>
+                                </ul>
+
+                                <p style="margin-top: 15px;"><strong>Who This Empowers</strong></p>
+                                <ul style="margin: 10px 0; padding-left: 20px; color: #6c757d;">
+                                    <li><strong>Gig workers & freelancers</strong> managing fluctuating income</li>
+                                    <li><strong>Young adults</strong> or students new to credit</li>
+                                    <li><strong>Borrowers seeking non-traditional, low-barrier financing</strong></li>
+                                </ul>
+
+                                <p style="margin-top: 15px;">By eliminating common gatekeepersâ€”like down payments and
+                                    credit checksâ€”this loan design supports <strong>financial inclusion</strong> and
+                                    <strong>autonomy</strong>.
+                                </p>
+
+                                <p style="margin-top: 15px; font-style: italic; color: #6c757d;">
+                                    <strong>Important:</strong> Terms vary by lender and jurisdiction. For full clarity,
+                                    review your agreement or consult a financial advisor.
+                                </p>
+                            </div>
+
+                            <!-- Right side with term options 2-5 -->
+                            <div class="term-options-top" id="termOptionsTop">
+                                <!-- Options 2-5 will be generated here -->
+                            </div>
+                        </div>
+
+                        <!-- Bottom row with term options 6-10 -->
+                        <div class="term-options-bottom" id="termOptionsBottom">
+                            <!-- Options 6-10 will be generated here -->
+                        </div>
+                    </div>
+
+                    <div class="nav-buttons">
+                        <button class="nav-btn back-btn" onclick="goToStep(2)">â† Back</button>
+                        <button class="nav-btn next-btn" id="termNextBtn" onclick="goToStep(4)" disabled>Select Payment
+                            Date â†’</button>
+                    </div>
+                </div>
+
+                <!-- Step 4: Calendar Selection -->
+                <div class="step" id="step4">
+                    <div class="step-header">
+                        <span class="step-number">4</span>
+                        <span class="step-title">Select Your First Payment Date</span>
+                    </div>
+
+                    <div class="calendar-note" id="calendarNote">
+                        âš ï¸ Your first payment must be at least 45 days from today to allow time for account setup.
+                    </div>
+
+                    <div class="calendar-container">
+                        <div class="calendar-header">
+                            <button onclick="changeMonth(-1)"
+                                style="background: none; border: none; cursor: pointer; font-size: 1.5rem;">â†</button>
+                            <h3 id="calendarMonth">November 2024</h3>
+                            <button onclick="changeMonth(1)"
+                                style="background: none; border: none; cursor: pointer; font-size: 1.5rem;">â†’</button>
+                        </div>
+                        <div class="calendar-grid" id="calendar">
+                            <!-- Calendar will be generated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="nav-buttons">
+                        <button class="nav-btn back-btn" onclick="goToStep(3)">â† Back</button>
+                        <button class="nav-btn next-btn" id="dateNextBtn" onclick="goToStep(5)" disabled>Continue
+                            â†’</button>
+                    </div>
+                </div>
+
+                <!-- Processing Screen (Between Step 4 and 5) -->
+                <div class="step processing-screen" id="processingScreen">
+                    <div class="processing-icon"></div>
+                    <h2 class="processing-title">Processing Your Application</h2>
+                    <p class="processing-message">Please stand by while we review your information...</p>
+
+                    <div class="processing-steps">
+                        <div class="processing-step" id="proc1">
+                            <div class="processing-check">â‹¯</div>
+                            <div class="processing-text">Verifying property information</div>
+                        </div>
+                        <div class="processing-step" id="proc2">
+                            <div class="processing-check">â‹¯</div>
+                            <div class="processing-text">Checking county tax records</div>
+                        </div>
+                        <div class="processing-step" id="proc3">
+                            <div class="processing-check">â‹¯</div>
+                            <div class="processing-text">Calculating loan terms</div>
+                        </div>
+                        <div class="processing-step" id="proc4">
+                            <div class="processing-check">â‹¯</div>
+                            <div class="processing-text">Reserving funding allocation</div>
+                        </div>
+                        <div class="processing-step" id="proc5">
+                            <div class="processing-check">â‹¯</div>
+                            <div class="processing-text">Generating approval code</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 5: Lead Capture & Approval Code -->
+                <div class="step" id="step5">
+                    <div class="step-header">
+                        <span class="step-number">5</span>
+                        <span class="step-title">Get Your Pre-Approval Code & Secure Your Funding</span>
+                    </div>
+
+                    <!-- Kevin's Introduction Section (Shows immediately) -->
+                    <div class="loan-officer-intro">
+                        <div class="officer-header">
+                            <div class="officer-avatar">K</div>
+                            <div class="officer-info">
+                                <h3>Congratulations!</h3>
+                                <p><strong>Hi, I'm Kevinâ€”your dedicated loan officer. You've made a smart move, and
+                                        we're here to help you keep your home and peace of mind.</strong></p>
+                            </div>
+                        </div>
+
+                        <div class="credentials-grid">
+                            <div class="credential">
+                                <span class="credential-icon">ðŸ†</span>
+                                <span class="credential-text"><strong>15+ Years Serving Texas Homeowners</strong> Since
+                                    2008, we've helped thousands across all 254 counties manage property taxesâ€”through
+                                    storms, downturns, and rising costs.</span>
+                            </div>
+                            <div class="credential">
+                                <span class="credential-icon">ðŸ’»</span>
+                                <span class="credential-text"><strong>Fully Digital. Fast by Design.</strong> No office
+                                    visits needed. 91% of clients close virtually in <strong>5â€“7
+                                        days</strong>â€”faster than industry norms.</span>
+                            </div>
+                            <div class="credential">
+                                <span class="credential-icon">ðŸš¨</span>
+                                <span class="credential-text"><strong>Facing Foreclosure? We Move in Hours.</strong> We
+                                    fast-track urgent cases, often closing in <strong>under 72 hours</strong> to stop
+                                    foreclosure and protect your equity.</span>
+                            </div>
+                            <div class="credential">
+                                <span class="credential-icon">ðŸ“Š</span>
+                                <span class="credential-text"><strong>Tax Debt Is Risingâ€”Be Ready</strong> Delinquency
+                                    in Texas has jumped <strong>23.4% since 2019</strong>. We're not just
+                                    lendersâ€”we're your buffer against penalties and eviction.</span>
+                            </div>
+                            <div class="credential">
+                                <span class="credential-icon">ðŸŒ</span>
+                                <span class="credential-text"><strong>Inclusive by Default</strong> We offer bilingual
+                                    support, rural access, and flexible terms. No discrimination. No judgment. Just real
+                                    solutions.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lead Form -->
+                    <div class="lead-form">
+                        <h3 style="text-align: center; color: #2c3e50; margin-bottom: 20px;">Let's Get Your Approval
+                            Code</h3>
+                        <div class="input-grid">
+                            <div class="input-group">
+                                <label for="firstName">First Name</label>
+                                <input type="text" id="firstName" placeholder="John" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="lastName">Last Name</label>
+                                <input type="text" id="lastName" placeholder="Smith" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="email">Email Address</label>
+                                <input type="email" id="email" placeholder="john@example.com" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="phone">Phone Number</label>
+                                <input type="tel" id="phone" placeholder="(555) 123-4567" required>
+                            </div>
+                        </div>
+
+                        <div style="text-align: center; margin-top: 20px;">
+                            <button class="action-btn" onclick="generateApprovalCode()">Get My Approval Code
+                                â†’</button>
+                        </div>
+                    </div>
+
+                    <!-- Approval Box (Hidden until form submitted) -->
+                    <div class="approval-box" id="approvalBox" style="display: none;">
+                        <div class="approval-label">Your Pre-Approval Code</div>
+                        <div class="approval-code" id="approvalCode">PTL-2847-TX</div>
+                        <div class="approval-note"><strong>Save this code.</strong> I'll call you within <strong>24
+                                hours</strong>.</div>
+
+                        <!-- Contact Options -->
+                        <div class="contact-options">
+                            <p><strong>Ready to move now?</strong></p>
+                            <a href="tel:1-800-555-0123" class="phone-link-inline">ðŸ“ž Call Me Direct:
+                                1-800-555-0123</a>
+                            <p style="margin: 10px 0;">Monâ€“Fri, 9:00â€“5:00 CT</p>
+                            <button class="schedule-btn" onclick="openScheduler()">ðŸ“… Schedule Your Onboarding
+                                Call</button>
+                        </div>
+                    </div>
+
+                    <!-- What Happens Next Section (Hidden until approval code generated) -->
+                    <div class="process-timeline" id="processTimeline" style="display: none;">
+                        <h3>âœ… You're Pre-Approvedâ€”Here's What Happens Next</h3>
+
+                        <div class="timeline-summary">
+                            We've locked in funds under your name. To activate your offer, just follow these four clear
+                            steps:
+                        </div>
+
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-number">1</div>
+                                <div class="timeline-content">
+                                    <strong>ðŸ“… Step 1: Book Your Onboarding Call (within 24 hours)</strong>
+                                    <p>A dedicated specialist will guide you through the next stages, answer any
+                                        questions, and personalize the process based on your situation.</p>
+                                    <p>ðŸ“¨ You'll also receive a secure email link to upload documents ahead of your
+                                        call.</p>
+                                    <p><strong>ðŸ’¡ Why it matters:</strong> Scheduling within 24 hours keeps your
+                                        pre-approval active. These funds are in high demand and are held <em>just for
+                                            you</em>â€”but only temporarily.</p>
+                                </div>
+                            </div>
+
+                            <!-- Call to Action Button Between Steps -->
+                            <div
+                                style="text-align: center; padding: 25px 0; background: linear-gradient(135deg, rgba(102,126,234,0.05) 0%, rgba(118,75,162,0.05) 100%); border-radius: 10px; margin: 20px 0;">
+                                <p style="color: #495057; font-size: 1.05rem; margin-bottom: 15px;">
+                                    <strong>Ready to lock in your funds?</strong> Don't lose your pre-approval.
+                                </p>
+                                <button class="schedule-btn" onclick="openScheduler()"
+                                    style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 14px 35px; font-size: 1.1rem;">
+                                    ðŸ“… Schedule Your Onboarding Call Now
+                                </button>
+                                <p style="color: #6c757d; font-size: 0.9rem; margin-top: 10px; font-style: italic;">
+                                    Takes less than 30 seconds â€¢ Available slots fill quickly
+                                </p>
+                            </div>
+
+                            <div class="timeline-item">
+                                <div class="timeline-number">2</div>
+                                <div class="timeline-content">
+                                    <strong>ðŸ” Step 2: Upload Your Documents</strong>
+                                    <p>Use the link in your email to upload the following:</p>
+                                    <ul style="margin: 10px 0; padding-left: 20px;">
+                                        <li>Your <strong>Texas Driver License</strong> (or alternative IDâ€”see below)
+                                        </li>
+                                        <li><strong>Proof of income</strong> (pay stubs, benefits statements, gig work
+                                            summaries, etc.)</li>
+                                        <li>Any <strong>extra materials</strong> you think could support your case</li>
+                                    </ul>
+                                    <p><strong>ðŸ› ï¸ Flexible by design:</strong> Don't have a TX ID? Have
+                                        non-traditional income (like freelance, disability, or cash-based work)? No
+                                        problemâ€”we're built to work with <em>real-life scenarios</em>. Just flag it
+                                        during your call.</p>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-number">3</div>
+                                <div class="timeline-content">
+                                    <strong>ðŸ¤ Step 3: Your Funding Appointment</strong>
+                                    <p>This is the final review before money moves. Your specialist will:</p>
+                                    <ul style="margin: 10px 0; padding-left: 20px;">
+                                        <li>Verify your documents</li>
+                                        <li>Walk through your <strong>exact payoff timeline</strong></li>
+                                        <li>Address any last questions</li>
+                                    </ul>
+                                    <p>â±ï¸ This typically takes place within <strong>48 hours</strong> of Step 1.</p>
+                                    <p><strong>ðŸŽ¯ Outcome-driven:</strong> We focus on clarity, not jargonâ€”so you'll
+                                        know what's happening, when, and why.</p>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-number">4</div>
+                                <div class="timeline-content">
+                                    <strong>ðŸ’¸ Step 4: We Pay the County Directly</strong>
+                                    <p>We request your official payoff statement and cover:</p>
+                                    <ul style="margin: 10px 0; padding-left: 20px;">
+                                        <li>All <strong>eligible debt</strong></li>
+                                        <li>Any <strong>attorney or collection fees</strong></li>
+                                        <li>Required filings with the county</li>
+                                    </ul>
+                                    <p><strong>ðŸ” You stay in control, we handle the legwork.</strong> No chasing down
+                                        paperwork or surprise legal stepsâ€”we manage the process end-to-end.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="timeline-note">
+                            <strong>â³ Why the 24-Hour Deadline Exists</strong>
+                            <p>Funds are <strong>reserved</strong> under your approval code for 24 hours. After that,
+                                the hold lifts and those resources may be reallocated to someone else in line.</p>
+                            <p><strong>ðŸ§­ Need more time?</strong> Reach outâ€”our team can extend your window if
+                                you're actively working on the next step.</p>
+                        </div>
+
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-top: 20px;">
+                            <h4 style="color: #2c3e50; margin-bottom: 15px;">ðŸ” Your Privacy Is Protected</h4>
+                            <p style="color: #495057; margin-bottom: 15px;">All document uploads are handled through a
+                                secure, encrypted platform. Your personal info stays privateâ€”always.</p>
+
+                            <h4 style="color: #2c3e50; margin-bottom: 15px;">ðŸŒ Built for Real People</h4>
+                            <p style="color: #495057; margin-bottom: 15px;">We recognize life isn't one-size-fits-all.
+                                Our process supports a broad range of applicantsâ€”whether you're self-employed, between
+                                jobs, or managing complex financial situations.</p>
+
+                            <p style="color: #495057;"><strong>ðŸ’¬ Questions?</strong> We're ready. Whether you're
+                                uncertain about eligibility or just need clarity, your onboarding specialist is there to
+                                guide you.</p>
+
+                            <p
+                                style="text-align: center; margin-top: 20px; font-weight: 600; color: #667eea; font-size: 1.1rem;">
+                                Ready? Your clock starts now.</p>
+                        </div>
+                    </div>
+
+                    <!-- Lead Magnet -->
+                    <div class="lead-magnet">
+                        <div class="lead-magnet-content">
+                            <div class="ebook-icon">ðŸ“˜</div>
+                            <div class="ebook-title">Free Guide: "Texas Property Tax Playbook"</div>
+                            <div class="ebook-description">Let's run the plays together to get you back on track</div>
+                            <button class="download-btn" onclick="downloadEbook()">Download Free eBook â†’</button>
+                        </div>
+                    </div>
+
+                    <!-- Disclosures (Hidden until form submitted) -->
+                    <div class="disclosures" id="disclosures" style="display: none;">
+                        <h4>Quick Notes & Disclosures</h4>
+                        <ul>
+                            <li>Typical funding timeline: <strong>5â€“7 days</strong> after complete documents and
+                                county payoff confirmation</li>
+                            <li>Timelines may vary if court or attorney fees are involved</li>
+                            <li>Loans subject to approval and applicable Texas laws and regulations</li>
+                        </ul>
+                    </div>
+
+                    <div class="nav-buttons">
+                        <button class="nav-btn back-btn" onclick="goToStep(4)">â† Back</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security & Trust Badges -->
+        <div class="security-badges">
+            <div class="badges-container">
+                <h3>Your Information is Safe & Secure</h3>
+                <div class="badges-grid">
+                    <div class="badge-item">
+                        <img src="https://via.placeholder.com/120x60/667eea/ffffff?text=Norton+Secured"
+                            alt="Norton Secured">
+                    </div>
+                    <div class="badge-item">
+                        <img src="https://via.placeholder.com/120x60/38ef7d/ffffff?text=BBB+A%2B" alt="BBB A+ Rating">
+                    </div>
+                    <div class="badge-item">
+                        <img src="https://via.placeholder.com/120x60/764ba2/ffffff?text=SSL+Encrypted"
+                            alt="SSL Encrypted">
+                    </div>
+                    <div class="badge-item">
+                        <img src="https://via.placeholder.com/120x60/ee5a6f/ffffff?text=NMLS+Licensed"
+                            alt="NMLS Licensed">
+                    </div>
+                    <div class="badge-item">
+                        <img src="https://via.placeholder.com/120x60/11998e/ffffff?text=Texas+OCCC"
+                            alt="Texas OCCC Licensed">
+                    </div>
+                </div>
+                <p class="security-note">
+                    ðŸ”’ Your personal information is encrypted and protected. We never sell your data to third parties.
+                </p>
+            </div>
+        </div>
+
+        <!-- FAQ Section -->
+        <div class="faq-section">
+            <h2 class="faq-title">Frequently Asked Questions</h2>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span>Will this affect my credit score?</span>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    No, we do not report to credit bureaus. Property tax loans don't impact your credit score. The tax
+                    lien transfer is recorded in public records, but it doesn't affect your FICO score.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span>Can I pay off the loan early?</span>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    Yes! There is NO prepayment penalty. You can pay off your loan at any time without any additional
+                    fees. Any extra payment goes directly to principal reduction.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span>Is this a scam? How do I know you're legitimate?</span>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    We are a state-licensed property tax lender regulated by the Texas OCCC (License #123456). You can
+                    verify our license at occc.texas.gov. We're also NMLS registered (#123456) with an A+ BBB rating.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span>What's the difference between your loan and a HELOC?</span>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    Property tax loans are faster (5-7 days vs 30-45 days), don't require credit checks, have capped
+                    closing costs (3% for homesteads), and are designed specifically for tax payments. HELOCs require
+                    good credit and appraisals.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span>What documents will I need?</span>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    You'll need: (1) Texas Driver's License, (2) Proof of income (pay stubs, bank statements, or tax
+                    returns), (3) Homeowner's insurance (if homestead). We pull tax info directly from the county.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span>What happens after July 1st?</span>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    After July 1st, Texas counties add 20% attorney fees to your balance, plus ongoing monthly
+                    penalties. Your $10,000 tax bill could become $14,000+ by year-end. Acting before July 1st saves
+                    thousands.
+                </div>
+            </div>
+        </div>
+
+        <!-- Legal Disclosures Accordion -->
+        <div class="faq-section" style="background: #f8f9fa; margin-top: 80px;">
+            <h2 class="faq-title">Legal Disclosures & Important Information</h2>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span>Licensing & Registration</span>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p><strong>We Pay Property Taxes, LLC</strong></p>
+                    <p>NMLS #123456 | Texas OCCC License #123456<br>
+                        Registered Property Tax Lender<br>
+                        <a href="http://www.nmlsconsumeraccess.org" target="_blank" style="color: #667eea;">NMLS
+                            Consumer Access</a>
+                    </p>
+
+                    <p style="background: #fff3cd; padding: 15px; border-radius: 8px; margin-top: 15px;">
+                        <strong>âš ï¸ IMPORTANT NOTICE:</strong> We Pay Property Taxes, LLC is not a government agency.
+                        We are a private company licensed by the State of Texas to provide property tax lending
+                        services.
+                    </p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span>APR Disclosure & Terms</span>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p><strong>Annual Percentage Rate (APR):</strong> The APR for property tax loans ranges from
+                        <strong>12.00% to 18.00%</strong> depending on loan term and amount. Your actual rate depends on
+                        your specific circumstances and loan term selected.
+                    </p>
+
+                    <p style="background: #e8f5e9; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                        <strong>Example:</strong> A $10,000 property tax loan at 12% APR for 5 years would have 60
+                        monthly payments of $222.44. The total amount paid would be $13,346.40.
+                    </p>
+
+                    <p style="font-size: 0.9rem; font-style: italic;">
+                        <strong>*</strong>County penalty rates vary and compound monthly. The 47.5% figure represents
+                        typical accumulated penalties and attorney fees by January 31st following the delinquency date.
+                        Actual penalties depend on your specific county and timing. Consult your county tax assessor for
+                        exact penalty calculations.
+                    </p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span>Consumer Protection & Rights</span>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p><strong>Right to Cancel:</strong> You have the right to cancel this transaction within three (3)
+                        business days from closing without penalty.</p>
+
+                    <p><strong>Property Tax Loan Notice:</strong> Property tax loans are secured by a tax lien
+                        transferred from your taxing authority. Failure to make payments could result in foreclosure
+                        proceedings.</p>
+
+                    <p><strong>Alternative Options:</strong> Before entering into a property tax loan, you should
+                        explore other options including:</p>
+                    <ul style="margin: 10px 0; padding-left: 30px;">
+                        <li>Payment plans with your tax office</li>
+                        <li>Home equity loans or lines of credit</li>
+                        <li>Personal loans from banks or credit unions</li>
+                        <li>Property tax deferral programs (if eligible)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span>Regulatory Compliance</span>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Property tax lending in Texas is regulated by the <strong>Office of Consumer Credit Commissioner
+                            (OCCC)</strong>.</p>
+                    <p><strong>OCCC Consumer Helpline:</strong> 1-800-538-1579<br>
+                        <strong>Website:</strong> <a href="https://occc.texas.gov" target="_blank"
+                            style="color: #667eea;">occc.texas.gov</a>
+                    </p>
+
+                    <div style="background: #fff3cd; padding: 15px; border-radius: 8px; margin-top: 15px;">
+                        <p><strong>File a Complaint:</strong></p>
+                        <p>Consumer Financial Protection Bureau<br>
+                            <a href="https://www.consumerfinance.gov/complaint/" target="_blank"
+                                style="color: #667eea;">www.consumerfinance.gov/complaint</a><br>
+                            Phone: 1-855-411-2372
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span>Equal Opportunity Lender</span>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p style="display: flex; align-items: center; gap: 15px;">
+                        <span style="font-size: 2rem;">ðŸ </span>
+                        Equal Housing Opportunity. We do not discriminate on the basis of race, color, national origin,
+                        sex, handicap, familial status, or religion.
+                    </p>
+
+                    <p style="margin-top: 15px;">
+                        <strong>Americans with Disabilities Act:</strong> We are committed to providing equal access to
+                        our services for individuals with disabilities. For assistance, please call 1-800-555-0123.
+                    </p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span>Additional Disclosures & Information</span>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    <div style="display: grid; gap: 15px;">
+                        <div style="padding: 15px; background: #f0f4f8; border-radius: 8px;">
+                            <strong>Truth in Lending Act (TILA) Notice:</strong> Federal law requires us to provide you
+                            with certain cost disclosures before you become obligated for a loan. You will receive a
+                            Loan Estimate within three business days of application and a Closing Disclosure before
+                            closing.
+                        </div>
+
+                        <div style="padding: 15px; background: #f0f4f8; border-radius: 8px;">
+                            <strong>Electronic Consent:</strong> By proceeding with this application, you consent to
+                            receive disclosures and notices electronically. You have the right to receive paper copies
+                            upon request.
+                        </div>
+
+                        <div style="padding: 15px; background: #f0f4f8; border-radius: 8px;">
+                            <strong>Credit Reporting:</strong> We do not report payment history to credit bureaus.
+                            However, the tax lien transfer will be recorded in public records and may be visible to
+                            credit reporting agencies.
+                        </div>
+
+                        <div style="padding: 15px; background: #f0f4f8; border-radius: 8px;">
+                            <strong>Prepayment:</strong> There is no prepayment penalty. You may pay off your loan at
+                            any time without additional fees or charges.
+                        </div>
+
+                        <div style="padding: 15px; background: #f0f4f8; border-radius: 8px;">
+                            <strong>Servicing Notice:</strong> Your loan may be transferred, sold, or assigned to
+                            another servicer. You will receive notice of any such transfer as required by law.
+                        </div>
+
+                        <div style="padding: 15px; background: #f0f4f8; border-radius: 8px;">
+                            <strong>Privacy Policy:</strong> We are committed to protecting your privacy and personal
+                            information. View our complete <a href="#" style="color: #667eea;">Privacy Policy</a> and <a
+                                href="#" style="color: #667eea;">Terms of Service</a>.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span>Texas Property Tax Code Notices</span>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    <div style="background: #ffebee; padding: 20px; border-radius: 8px; margin-bottom: 15px;">
+                        <p><strong>Notice Required by Texas Property Tax Code Â§32.06:</strong></p>
+                        <p style="padding: 10px; font-style: italic; color: #b71c1c;">
+                            "The property tax lender is transferring an existing lien from your taxing units to the
+                            property tax lender. A tax lien transferred to a property tax lender is superior to any
+                            other lien on the property, including a purchase money mortgage lien or a vendor's lien. If
+                            you fail to make payments to the property tax lender, the property tax lender may foreclose
+                            the tax lien and you may lose your property."
+                        </p>
+                    </div>
+
+                    <div style="background: #e3f2fd; padding: 20px; border-radius: 8px; margin-bottom: 15px;">
+                        <p><strong>Homestead Protection Notice:</strong></p>
+                        <p>Texas Constitution Article XVI, Section 50 provides special protections for homestead
+                            properties. Property tax loans on homestead properties must comply with specific
+                            requirements including a 3% closing cost cap and mandatory counseling for certain borrowers.
+                        </p>
+                    </div>
+
+                    <div style="background: #fff3e0; padding: 20px; border-radius: 8px;">
+                        <p><strong>Senior Citizen & Disabled Person Notice:</strong></p>
+                        <p>If you are 65 years of age or older or disabled, you may be eligible for a property tax
+                            deferral or installment payment plan directly with your county. These programs may offer
+                            better terms than a property tax loan. Contact your county tax assessor-collector for more
+                            information.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Simple Footer -->
+        <footer style="background: #1a1f2e; color: #b8c1d0; padding: 30px 0; text-align: center; margin-top: 0;">
+            <div style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
+                <p style="margin: 5px 0;">Â© 2024 We Pay Property Taxes, LLC. All rights reserved. | 123 Main Street,
+                    Suite 100, Houston, TX 77001</p>
+                <p style="margin: 5px 0;">Business Hours: Monday - Friday, 9:00 AM - 5:00 PM CT | Customer Service:
+                    1-800-555-0123 | Email: info@wepaytaxes.com</p>
+                <p style="margin: 5px 0; font-size: 0.85rem; font-style: italic; opacity: 0.8;">This calculator provides
+                    estimates only. Actual loan terms, rates, and amounts are subject to approval and may vary. Last
+                    updated: November 2024</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Exit Intent Modal -->
+    <div class="exit-modal" id="exitModal">
+        <div class="exit-modal-content">
+            <div class="exit-modal-icon">â°</div>
+            <div class="exit-modal-title">Wait! Don't Let Penalties Keep Growing</div>
+            <div class="exit-modal-text" style="text-align: left; padding: 0 20px;">
+                <div
+                    style="margin: 20px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 1.05rem; line-height: 1.8;">
+                    <div>February 7%</div>
+                    <div>August 19%</div>
+                    <div>March 9%</div>
+                    <div>September 20%</div>
+                    <div>April 11%</div>
+                    <div>October 21%</div>
+                    <div>May 13%</div>
+                    <div>November 22%</div>
+                    <div>June 15%</div>
+                    <div>December 23%</div>
+                    <div>July 18%</div>
+                    <div>January 24%</div>
+                    <div
+                        style="grid-column: span 2; color: #ff6b6b; font-weight: 600; border-top: 2px solid #ff6b6b; padding-top: 10px; margin-top: 5px;">
+                        July + 20% Attorney Fee
+                    </div>
+                </div>
+                <div
+                    style="font-weight: 600; text-align: center; margin-top: 20px; padding-top: 20px; border-top: 2px solid #dee2e6; font-size: 1.1rem;">
+                    TOTAL = BASE TAXES, PENALTY,<br>
+                    INTEREST & ATTORNEY FEES
+                </div>
+            </div>
+            <div class="exit-modal-buttons">
+                <button class="exit-stay-btn" onclick="closeExitModal()">Yes, Calculate My Savings</button>
+                <button class="exit-leave-btn" onclick="closeExitModal()">No Thanks, I'll Pay More</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Real-time Activity Notification (dynamically added by JS) -->
+    <div id="activityNotifications"></div>
+
+    <script>
+        // Texas Counties List (all 254 counties)
+        const texasCounties = [
+            'Anderson', 'Andrews', 'Angelina', 'Aransas', 'Archer', 'Armstrong', 'Atascosa', 'Austin',
+            'Bailey', 'Bandera', 'Bastrop', 'Baylor', 'Bee', 'Bell', 'Bexar', 'Blanco', 'Borden', 'Bosque',
+            'Bowie', 'Brazoria', 'Brazos', 'Brewster', 'Briscoe', 'Brooks', 'Brown', 'Burleson', 'Burnet',
+            'Caldwell', 'Calhoun', 'Callahan', 'Cameron', 'Camp', 'Carson', 'Cass', 'Castro', 'Chambers',
+            'Cherokee', 'Childress', 'Clay', 'Cochran', 'Coke', 'Coleman', 'Collin', 'Collingsworth',
+            'Colorado', 'Comal', 'Comanche', 'Concho', 'Cooke', 'Coryell', 'Cottle', 'Crane', 'Crockett',
+            'Crosby', 'Culberson', 'Dallam', 'Dallas', 'Dawson', 'Deaf Smith', 'Delta', 'Denton', 'DeWitt',
+            'Dickens', 'Dimmit', 'Donley', 'Duval', 'Eastland', 'Ector', 'Edwards', 'El Paso', 'Ellis',
+            'Erath', 'Falls', 'Fannin', 'Fayette', 'Fisher', 'Floyd', 'Foard', 'Fort Bend', 'Franklin',
+            'Freestone', 'Frio', 'Gaines', 'Galveston', 'Garza', 'Gillespie', 'Glasscock', 'Goliad',
+            'Gonzales', 'Gray', 'Grayson', 'Gregg', 'Grimes', 'Guadalupe', 'Hale', 'Hall', 'Hamilton',
+            'Hansford', 'Hardeman', 'Hardin', 'Harris', 'Harrison', 'Hartley', 'Haskell', 'Hays', 'Hemphill',
+            'Henderson', 'Hidalgo', 'Hill', 'Hockley', 'Hood', 'Hopkins', 'Houston', 'Howard', 'Hudspeth',
+            'Hunt', 'Hutchinson', 'Irion', 'Jack', 'Jackson', 'Jasper', 'Jeff Davis', 'Jefferson', 'Jim Hogg',
+            'Jim Wells', 'Johnson', 'Jones', 'Karnes', 'Kaufman', 'Kendall', 'Kenedy', 'Kent', 'Kerr',
+            'Kimble', 'King', 'Kinney', 'Kleberg', 'Knox', 'La Salle', 'Lamar', 'Lamb', 'Lampasas', 'Lavaca',
+            'Lee', 'Leon', 'Liberty', 'Limestone', 'Lipscomb', 'Live Oak', 'Llano', 'Loving', 'Lubbock',
+            'Lynn', 'Madison', 'Marion', 'Martin', 'Mason', 'Matagorda', 'Maverick', 'McCulloch', 'McLennan',
+            'McMullen', 'Medina', 'Menard', 'Midland', 'Milam', 'Mills', 'Mitchell', 'Montague', 'Montgomery',
+            'Moore', 'Morris', 'Motley', 'Nacogdoches', 'Navarro', 'Newton', 'Nolan', 'Nueces', 'Ochiltree',
+            'Oldham', 'Orange', 'Palo Pinto', 'Panola', 'Parker', 'Parmer', 'Pecos', 'Polk', 'Potter',
+            'Presidio', 'Rains', 'Randall', 'Reagan', 'Real', 'Red River', 'Reeves', 'Refugio', 'Roberts',
+            'Robertson', 'Rockwall', 'Runnels', 'Rusk', 'Sabine', 'San Augustine', 'San Jacinto', 'San Patricio',
+            'San Saba', 'Schleicher', 'Scurry', 'Shackelford', 'Shelby', 'Sherman', 'Smith', 'Somervell',
+            'Starr', 'Stephens', 'Sterling', 'Stonewall', 'Sutton', 'Swisher', 'Tarrant', 'Taylor', 'Terrell',
+            'Terry', 'Throckmorton', 'Titus', 'Tom Green', 'Travis', 'Trinity', 'Tyler', 'Upshur', 'Upton',
+            'Uvalde', 'Val Verde', 'Van Zandt', 'Victoria', 'Walker', 'Waller', 'Ward', 'Washington', 'Webb',
+            'Wharton', 'Wheeler', 'Wichita', 'Wilbarger', 'Willacy', 'Williamson', 'Wilson', 'Winkler',
+            'Wise', 'Wood', 'Yoakum', 'Young', 'Zapata', 'Zavala'
+        ];
+
+        let currentStep = 1;
+        let selectedTerm = null;
+        let selectedDate = null;
+        let currentMonth = new Date().getMonth();
+        let currentYear = new Date().getFullYear();
+        let homesteadStatus = null;
+        let isEligibleForExemption = false;
+
+        // Calculate the first available date (45 days from today)
+        const today = new Date();
+        const firstAvailableDate = new Date(today.getTime() + (45 * 24 * 60 * 60 * 1000));
+
+        // Set initial calendar to show the month containing the first available date
+        function initializeCalendarMonth() {
+            currentMonth = firstAvailableDate.getMonth();
+            currentYear = firstAvailableDate.getFullYear();
+        }
+
+        // Initialize on load - Fixed to ensure proper execution
+        document.addEventListener('DOMContentLoaded', function () {
+            initializeCurrencyInput();
+            initializeCountyAutocomplete();
+            initializeGoogleMapsAutocomplete();
+
+            // Set max date for birthdate input (today)
+            const today = new Date().toISOString().split('T')[0];
+            const birthdateInput = document.getElementById('birthdate');
+            if (birthdateInput) {
+                birthdateInput.max = today;
+            }
+        });
+
+        // Currency Input Formatting
+        function initializeCurrencyInput() {
+            const taxInput = document.getElementById('taxOwed');
+
+            if (taxInput) {
+                taxInput.addEventListener('input', function (e) {
+                    let value = e.target.value.replace(/[^\d.]/g, '');
+                    let parts = value.split('.');
+
+                    if (parts[0]) {
+                        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                    }
+
+                    if (parts[1] && parts[1].length > 2) {
+                        parts[1] = parts[1].substring(0, 2);
+                    }
+
+                    e.target.value = parts.join('.');
+                });
+            }
+        }
+
+        // County Autocomplete
+        function initializeCountyAutocomplete() {
+            const countyInput = document.getElementById('county');
+            const dropdown = document.getElementById('countyDropdown');
+
+            if (countyInput && dropdown) {
+                countyInput.addEventListener('input', function () {
+                    const searchTerm = this.value.toLowerCase();
+                    dropdown.innerHTML = '';
+
+                    if (searchTerm.length === 0) {
+                        dropdown.style.display = 'none';
+                        return;
+                    }
+
+                    const matches = texasCounties.filter(county =>
+                        county.toLowerCase().includes(searchTerm)
+                    );
+
+                    if (matches.length > 0) {
+                        dropdown.style.display = 'block';
+                        matches.slice(0, 10).forEach(county => {
+                            const item = document.createElement('div');
+                            item.className = 'autocomplete-item';
+                            item.textContent = county.toUpperCase();
+                            item.onclick = function () {
+                                countyInput.value = county.toUpperCase();
+                                dropdown.style.display = 'none';
+                            };
+                            dropdown.appendChild(item);
+                        });
+                    } else {
+                        dropdown.style.display = 'none';
+                    }
+                });
+
+                // Close dropdown when clicking outside
+                document.addEventListener('click', function (e) {
+                    if (e.target !== countyInput) {
+                        dropdown.style.display = 'none';
+                    }
+                });
+            }
+        }
+
+        // Google Maps Autocomplete - Fixed with better error handling
+        function initializeGoogleMapsAutocomplete() {
+            try {
+                // Only initialize if Google Maps API is properly loaded
+                if (typeof google !== 'undefined' && google.maps && google.maps.places) {
+                    const addressInput = document.getElementById('address');
+                    if (addressInput) {
+                        const options = {
+                            componentRestrictions: { country: 'us' },
+                            fields: ['formatted_address', 'geometry']
+                        };
+
+                        const autocomplete = new google.maps.places.Autocomplete(addressInput, options);
+
+                        autocomplete.addListener('place_changed', function () {
+                            const place = autocomplete.getPlace();
+                            if (place && place.formatted_address) {
+                                addressInput.value = place.formatted_address;
+                            }
+                        });
+                    }
+                } else {
+                    console.log('Google Maps API not loaded. Using standard input field.');
+                }
+            } catch (error) {
+                console.log('Google Maps initialization skipped:', error.message);
+                // Address field will work as a normal input
+            }
+        }
+
+        // Homestead Selection - Fixed and made global
+        window.selectHomestead = function (element, value) {
+            try {
+                console.log('Homestead selection:', value); // Debug log
+
+                // Clear all selections
+                document.querySelectorAll('.radio-option').forEach(option => {
+                    option.classList.remove('selected');
+                });
+
+                // Select clicked option
+                element.classList.add('selected');
+                element.querySelector('input[type="radio"]').checked = true;
+                homesteadStatus = value;
+
+                // Show/hide age input based on homestead status
+                const ageSection = document.getElementById('ageSection');
+                const disabilitySection = document.getElementById('disabilitySection');
+
+                if (value === 'yes') {
+                    console.log('Homestead selected - showing age input');
+                    // Show age input for homestead
+                    if (ageSection) {
+                        ageSection.classList.add('show');
+                    }
+                    // Prepare to show disability question (but don't show yet)
+                    // It will show after birthdate is entered
+                } else {
+                    console.log('Non-homestead selected - skipping to bankruptcy question');
+                    // Hide age input for non-homestead
+                    if (ageSection) {
+                        ageSection.classList.remove('show');
+                        const birthdateInput = document.getElementById('birthdate');
+                        if (birthdateInput) {
+                            birthdateInput.value = '';
+                        }
+                        isEligibleForExemption = false;
+                    }
+                    // For non-homestead, skip disability and go straight to bankruptcy
+                    disabilityStatus = 'no'; // Default to no for non-homestead
+
+                    // Hide disability section if it was shown
+                    if (disabilitySection) {
+                        disabilitySection.classList.remove('show');
+                    }
+
+                    // Show bankruptcy question after a short delay for non-homestead
+                    setTimeout(() => {
+                        const bankruptcySection = document.getElementById('bankruptcySection');
+                        if (bankruptcySection) {
+                            console.log('Showing bankruptcy question for non-homestead');
+                            bankruptcySection.classList.add('show');
+                        }
+                    }, 300);
+                }
+
+            } catch (error) {
+                console.error('Error in selectHomestead:', error);
+            }
+        }
+
+        // Disability Selection
+        let disabilityStatus = null;
+        let isDisabilityExemption = false;
+
+        window.selectDisability = function (element, value) {
+            try {
+                console.log('Disability selection:', value);
+
+                // Clear all selections
+                document.querySelectorAll('#disabilitySection .radio-option').forEach(option => {
+                    option.classList.remove('selected');
+                });
+
+                // Select clicked option
+                element.classList.add('selected');
+                element.querySelector('input[type="radio"]').checked = true;
+                disabilityStatus = value;
+
+                // Check if they qualify for disability exemption (homestead + disabled)
+                if (homesteadStatus === 'yes' && value === 'yes') {
+                    isDisabilityExemption = true;
+                    // Show disability exemption message on page 1
+                    const disabilityExemptionMessage = document.getElementById('disabilityExemptionMessage');
+                    if (disabilityExemptionMessage) {
+                        disabilityExemptionMessage.style.display = 'block';
+                        disabilityExemptionMessage.classList.add('show');
+                    }
+
+                    // Hide bankruptcy section since they're exempt
+                    const bankruptcySection = document.getElementById('bankruptcySection');
+                    if (bankruptcySection) {
+                        bankruptcySection.classList.remove('show');
+                    }
+
+                    // Disable the calculate button
+                    const calculateBtn = document.querySelector('.action-btn');
+                    if (calculateBtn) {
+                        calculateBtn.disabled = true;
+                        calculateBtn.style.opacity = '0.5';
+                        calculateBtn.style.cursor = 'not-allowed';
+                    }
+                } else {
+                    isDisabilityExemption = false;
+                    // Hide disability exemption message
+                    const disabilityExemptionMessage = document.getElementById('disabilityExemptionMessage');
+                    if (disabilityExemptionMessage) {
+                        disabilityExemptionMessage.style.display = 'none';
+                        disabilityExemptionMessage.classList.remove('show');
+                    }
+
+                    // Show bankruptcy question after disability is answered (with delay for smooth transition)
+                    setTimeout(() => {
+                        const bankruptcySection = document.getElementById('bankruptcySection');
+                        if (bankruptcySection && !isEligibleForExemption) {
+                            bankruptcySection.classList.add('show');
+                        }
+                    }, 300);
+
+                    // Re-enable calculate button if not in bankruptcy
+                    if (bankruptcyStatus !== 'yes' && !isEligibleForExemption) {
+                        const calculateBtn = document.querySelector('.action-btn');
+                        if (calculateBtn) {
+                            calculateBtn.disabled = false;
+                            calculateBtn.style.opacity = '1';
+                            calculateBtn.style.cursor = 'pointer';
+                        }
+                    }
+                }
+
+            } catch (error) {
+                console.error('Error in selectDisability:', error);
+            }
+        }
+
+        // Check Age Exemption
+        window.checkAgeExemption = function () {
+            const birthdateInput = document.getElementById('birthdate');
+            if (!birthdateInput || !birthdateInput.value) return;
+
+            // Make sure we have a complete date (YYYY-MM-DD format)
+            const dateValue = birthdateInput.value;
+
+            // Check if the date string is complete (should be YYYY-MM-DD)
+            const dateParts = dateValue.split('-');
+            if (dateParts.length !== 3) return; // Not a complete date
+            if (dateParts[0].length !== 4) return; // Year not complete
+            if (dateParts[1].length !== 2) return; // Month not complete
+            if (dateParts[2].length !== 2) return; // Day not complete
+
+            // Validate the date is actually valid
+            const birthDate = new Date(dateValue);
+            if (isNaN(birthDate.getTime())) return; // Invalid date
+
+            // Make sure it's not a future date
+            const today = new Date();
+            if (birthDate > today) {
+                alert('Birthdate cannot be in the future');
+                birthdateInput.value = '';
+                return;
+            }
+
+            // Make sure person is at least 18 years old (reasonable minimum)
+            const minDate = new Date();
+            minDate.setFullYear(minDate.getFullYear() - 18);
+            if (birthDate > minDate) {
+                alert('The oldest owner must be at least 18 years old');
+                birthdateInput.value = '';
+                return;
+            }
+
+            const age = calculateAge(dateValue);
+            console.log('Age check triggered - Calculated age:', age.toFixed(2));
+
+            // Check if 63.5 or older
+            if (age >= 63.5 && homesteadStatus === 'yes') {
+                isEligibleForExemption = true;
+
+                // Show age exemption message on page 1
+                const ageExemptionMessage = document.getElementById('ageExemptionMessage');
+                if (ageExemptionMessage) {
+                    ageExemptionMessage.style.display = 'block';
+                    ageExemptionMessage.classList.add('show');
+                }
+
+                // Hide disability and bankruptcy sections
+                const disabilitySection = document.getElementById('disabilitySection');
+                const bankruptcySection = document.getElementById('bankruptcySection');
+                if (disabilitySection) disabilitySection.classList.remove('show');
+                if (bankruptcySection) bankruptcySection.classList.remove('show');
+
+                // Disable the calculate button
+                const calculateBtn = document.querySelector('.action-btn');
+                if (calculateBtn) {
+                    calculateBtn.disabled = true;
+                    calculateBtn.style.opacity = '0.5';
+                    calculateBtn.style.cursor = 'not-allowed';
+                }
+            } else {
+                isEligibleForExemption = false;
+
+                // Hide age exemption message
+                const ageExemptionMessage = document.getElementById('ageExemptionMessage');
+                if (ageExemptionMessage) {
+                    ageExemptionMessage.style.display = 'none';
+                    ageExemptionMessage.classList.remove('show');
+                }
+
+                // Show disability section if homestead and not age exempt
+                if (homesteadStatus === 'yes') {
+                    const disabilitySection = document.getElementById('disabilitySection');
+                    if (disabilitySection) {
+                        setTimeout(() => {
+                            disabilitySection.classList.add('show');
+
+                            // If disability was already answered, also show bankruptcy
+                            if (disabilityStatus !== null && disabilityStatus === 'no') {
+                                setTimeout(() => {
+                                    const bankruptcySection = document.getElementById('bankruptcySection');
+                                    if (bankruptcySection) {
+                                        bankruptcySection.classList.add('show');
+                                    }
+                                }, 600);
+                            }
+                        }, 300);
+                    }
+                }
+
+                // Re-enable calculate button if not disqualified
+                if (!isDisabilityExemption && bankruptcyStatus !== 'yes') {
+                    const calculateBtn = document.querySelector('.action-btn');
+                    if (calculateBtn) {
+                        calculateBtn.disabled = false;
+                        calculateBtn.style.opacity = '1';
+                        calculateBtn.style.cursor = 'pointer';
+                    }
+                }
+            }
+        }
+
+        // Bankruptcy Selection
+        let bankruptcyStatus = null;
+
+        window.selectBankruptcy = function (element, value) {
+            try {
+                console.log('Bankruptcy selection:', value);
+
+                // Clear all selections
+                document.querySelectorAll('#bankruptcySection .radio-option').forEach(option => {
+                    option.classList.remove('selected');
+                });
+
+                // Select clicked option
+                element.classList.add('selected');
+                element.querySelector('input[type="radio"]').checked = true;
+                bankruptcyStatus = value;
+
+                // Show or hide bankruptcy warning
+                const bankruptcyWarning = document.getElementById('bankruptcyWarning');
+                if (bankruptcyWarning) {
+                    if (value === 'yes') {
+                        bankruptcyWarning.style.display = 'block';
+                        bankruptcyWarning.classList.add('show');
+
+                        // Disable the calculate button if in bankruptcy
+                        const calculateBtn = document.querySelector('.action-btn');
+                        if (calculateBtn) {
+                            calculateBtn.disabled = true;
+                            calculateBtn.style.opacity = '0.5';
+                            calculateBtn.style.cursor = 'not-allowed';
+                        }
+                    } else {
+                        bankruptcyWarning.style.display = 'none';
+                        bankruptcyWarning.classList.remove('show');
+
+                        // Re-enable the calculate button
+                        const calculateBtn = document.querySelector('.action-btn');
+                        if (calculateBtn) {
+                            calculateBtn.disabled = false;
+                            calculateBtn.style.opacity = '1';
+                            calculateBtn.style.cursor = 'pointer';
+                        }
+                    }
+                }
+
+            } catch (error) {
+                console.error('Error in selectBankruptcy:', error);
+            }
+        }
+
+        // Calculate age from birthdate
+        function calculateAge(birthdate) {
+            const today = new Date();
+            const birth = new Date(birthdate);
+
+            // Check for invalid date
+            if (isNaN(birth.getTime())) return 0;
+
+            // Calculate age in years with decimal precision
+            let age = today.getFullYear() - birth.getFullYear();
+            const monthDiff = today.getMonth() - birth.getMonth();
+            const dayDiff = today.getDate() - birth.getDate();
+
+            // Adjust for birthday not yet occurred this year
+            if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+                age--;
+            }
+
+            // Calculate the exact fractional age
+            // Add the fraction of the year that has passed since last birthday
+            const lastBirthday = new Date(today.getFullYear(), birth.getMonth(), birth.getDate());
+            if (lastBirthday > today) {
+                lastBirthday.setFullYear(today.getFullYear() - 1);
+            }
+
+            const daysSinceBirthday = Math.floor((today - lastBirthday) / (1000 * 60 * 60 * 24));
+            const fractionalYear = daysSinceBirthday / 365.25; // Use 365.25 to account for leap years
+
+            const exactAge = age + fractionalYear;
+
+            console.log('Age calculation - Exact age:', exactAge.toFixed(2), 'years');
+
+            return exactAge;
+        }
+
+        // Generate loan terms based on age and disability status
+        function generateLoanTerms() {
+            const termOptionsTop = document.getElementById('termOptionsTop');
+            const termOptionsBottom = document.getElementById('termOptionsBottom');
+
+            if (!termOptionsTop || !termOptionsBottom) {
+                // Fallback to old single container if new layout not found
+                const termOptions = document.getElementById('termOptions');
+                if (!termOptions) return;
+                termOptions.innerHTML = '';
+            } else {
+                termOptionsTop.innerHTML = '';
+                termOptionsBottom.innerHTML = '';
+            }
+
+            // Check for disability exemption first (if homestead and disabled)
+            if (homesteadStatus === 'yes' && disabilityStatus === 'yes') {
+                // This should have been caught on page 1, but just in case
+                isEligibleForExemption = true;
+                const termSelectionArea = document.getElementById('termSelectionArea');
+                const termNextBtn = document.getElementById('termNextBtn');
+
+                if (termSelectionArea) termSelectionArea.style.display = 'none';
+                if (termNextBtn) termNextBtn.style.display = 'none';
+                // User shouldn't reach this point, redirect back to step 1
+                alert('You qualify for property tax exemptions. Please contact your county tax office for assistance.');
+                goToStep(1);
+                return;
+            }
+
+            let maxYears = 10;
+
+            // Check age-based exemption
+            if (homesteadStatus === 'yes') {
+                const birthdateInput = document.getElementById('birthdate');
+                if (birthdateInput && birthdateInput.value) {
+                    const age = calculateAge(birthdateInput.value);
+
+                    // If 63.5 or older, this should have been caught on page 1
+                    if (age >= 63.5) {
+                        isEligibleForExemption = true;
+                        const termSelectionArea = document.getElementById('termSelectionArea');
+                        const termNextBtn = document.getElementById('termNextBtn');
+
+                        if (termSelectionArea) termSelectionArea.style.display = 'none';
+                        if (termNextBtn) termNextBtn.style.display = 'none';
+                        // User shouldn't reach this point, redirect back to step 1
+                        alert('You qualify for property tax exemptions. Please contact your county tax office for assistance.');
+                        goToStep(1);
+                        return;
+                    }
+
+                    // Calculate max term to not exceed age 63.5
+                    const yearsUntil63_5 = 63.5 - age;
+                    maxYears = Math.min(10, Math.floor(yearsUntil63_5));
+
+                    if (maxYears < 2) {
+                        maxYears = 2; // Minimum 2 year term
+                    }
+                }
+            }
+
+            // Show term selection area
+            const termSelectionArea = document.getElementById('termSelectionArea');
+            const termNextBtn = document.getElementById('termNextBtn');
+
+            if (termSelectionArea) termSelectionArea.style.display = 'block';
+            if (termNextBtn) termNextBtn.style.display = 'block';
+            isEligibleForExemption = false;
+
+            // Generate term options split between two sections
+            for (let years = 2; years <= maxYears; years++) {
+                const termOption = document.createElement('div');
+                termOption.className = 'term-option';
+                termOption.onclick = function () { window.selectTerm(this, years); };
+
+                const payment = calculateMonthlyPayment(years);
+
+                termOption.innerHTML = `
+                <span class="term-years">${years}</span>
+                <span class="term-label">Years</span>
+                <div class="term-payment">$${payment}/mo</div>
+            `;
+
+                // Split terms: 2-5 in top section, 6-10 in bottom section
+                if (termOptionsTop && termOptionsBottom) {
+                    if (years <= 5) {
+                        termOptionsTop.appendChild(termOption);
+                    } else {
+                        termOptionsBottom.appendChild(termOption);
+                    }
+                } else {
+                    // Fallback to single container
+                    const termOptions = document.getElementById('termOptions');
+                    if (termOptions) {
+                        termOptions.appendChild(termOption);
+                    }
+                }
+            }
+        }
+
+        // Calculate monthly payment
+        function calculateMonthlyPayment(years) {
+            const taxInput = document.getElementById('taxOwed');
+            if (!taxInput) return '0.00';
+
+            const taxValue = taxInput.value.replace(/[^\d.]/g, '');
+            const principal = parseFloat(taxValue) || 5000;
+            const apr = 0.12;
+            const monthlyRate = apr / 12;
+            const numPayments = years * 12;
+
+            const monthlyPayment = principal * (monthlyRate * Math.pow(1 + monthlyRate, numPayments)) /
+                (Math.pow(1 + monthlyRate, numPayments) - 1);
+
+            return monthlyPayment.toFixed(2);
+        }
+
+        // Calculate Savings - Fixed validation with error handling
+        window.calculateSavings = function () {
+            try {
+                console.log('Calculate button clicked'); // Debug log
+
+                const taxInput = document.getElementById('taxOwed');
+                const countyInput = document.getElementById('county');
+                const addressInput = document.getElementById('address');
+
+                console.log('Tax input:', taxInput); // Debug log
+                console.log('County input:', countyInput); // Debug log
+                console.log('Address input:', addressInput); // Debug log
+
+                if (!taxInput || !countyInput || !addressInput) {
+                    alert('Error: Form fields not found. Please refresh the page.');
+                    return;
+                }
+
+                const taxValue = taxInput.value.replace(/[^\d.]/g, '');
+                const county = countyInput.value.trim();
+                const address = addressInput.value.trim();
+
+                console.log('Values:', { taxValue, county, address, homesteadStatus }); // Debug log
+
+                // Basic validation
+                if (!taxValue || parseFloat(taxValue) <= 0) {
+                    alert('Please enter the property taxes owed amount');
+                    return;
+                }
+
+                if (!county) {
+                    alert('Please select your county');
+                    return;
+                }
+
+                if (!address) {
+                    alert('Please enter the property address');
+                    return;
+                }
+
+                if (!homesteadStatus) {
+                    alert('Please select whether this is your homestead or non-homestead property');
+                    return;
+                }
+
+                // Check disability status only if homestead AND age doesn't qualify for exemption
+                if (homesteadStatus === 'yes' && !isEligibleForExemption) {
+                    // Check if disability section is visible
+                    const disabilitySection = document.getElementById('disabilitySection');
+                    if (disabilitySection && disabilitySection.classList.contains('show') && disabilityStatus === null) {
+                        alert('Please answer the disability question');
+                        return;
+                    }
+                }
+
+                // Check bankruptcy status only if it's been shown
+                const bankruptcySection = document.getElementById('bankruptcySection');
+                if (bankruptcySection && bankruptcySection.classList.contains('show') && bankruptcyStatus === null) {
+                    alert('Please answer the bankruptcy question');
+                    return;
+                }
+
+                // Don't proceed if in bankruptcy
+                if (bankruptcyStatus === 'yes') {
+                    alert('Unfortunately, you cannot proceed while in active bankruptcy. Please return after your bankruptcy is discharged.');
+                    return;
+                }
+
+                // Check birthdate if homestead is selected
+                if (homesteadStatus === 'yes') {
+                    const birthdateInput = document.getElementById('birthdate');
+                    if (!birthdateInput || !birthdateInput.value) {
+                        alert('Please provide the birthdate of the oldest owner on the deed/title');
+                        return;
+                    }
+                }
+
+                // Calculate savings based on actual tax amount
+                const amount = parseFloat(taxValue);
+
+                // Calculate monthly payment for a 1-year term at 12% APR
+                const apr = 0.12;
+                const monthlyRate = apr / 12;
+                const numPayments = 12;
+                const monthlyPayment = amount * (monthlyRate * Math.pow(1 + monthlyRate, numPayments)) /
+                    (Math.pow(1 + monthlyRate, numPayments) - 1);
+
+                // Calculate interest cost only (not total payments)
+                const totalPaid = monthlyPayment * 12;
+                const interestCost = totalPaid - amount; // Just the interest portion
+                const monthlyInterestAvg = interestCost / 12; // Average monthly interest cost
+
+                // Update breakdown table with actual values
+                updateBreakdownTable(amount, monthlyInterestAvg);
+
+                // Calculate actual savings
+                const penalties = amount * 0.475; // 47.5% total penalties after 1 year
+                const savings = penalties - interestCost; // Compare penalties vs interest cost
+
+                console.log('Calculated savings:', savings); // Debug log
+
+                // Update savings display
+                const savingsAmountElement = document.getElementById('savingsAmount');
+                if (savingsAmountElement) {
+                    savingsAmountElement.textContent = '$' + savings.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                }
+
+                // Update savings highlight
+                const savingsHighlight = document.getElementById('savingsHighlight');
+                if (savingsHighlight) {
+                    savingsHighlight.textContent = '$' + savings.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                }
+
+                // Store for later calculations
+                window.loanAmount = amount;
+
+                goToStep(2);
+
+            } catch (error) {
+                console.error('Error in calculateSavings:', error);
+                alert('An error occurred: ' + error.message);
+            }
+        }
+
+        // Update Breakdown Table with actual values
+        function updateBreakdownTable(principal, monthlyInterestAvg) {
+            // Calculate total interest cost for the year
+            const totalInterest = monthlyInterestAvg * 12;
+
+            // Update the penalty amount (47.5% of principal)
+            const penaltyAmount = principal * 0.475;
+            const penaltyElement = document.getElementById('penaltyAmount');
+            if (penaltyElement) {
+                penaltyElement.textContent = '$' + penaltyAmount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            }
+
+            // Update interest cost (not full loan payments)
+            const paymentsElement = document.getElementById('loanPayments');
+            if (paymentsElement) {
+                paymentsElement.textContent = '- $' + totalInterest.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            }
+
+            // Update net savings
+            const netSavings = penaltyAmount - totalInterest;
+            const savingsElement = document.getElementById('netSavings');
+            if (savingsElement) {
+                savingsElement.textContent = '$' + netSavings.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            }
+
+            // Also update the table rows with actual monthly values if needed
+            console.log('Breakdown table updated - Principal:', principal, 'Monthly Interest:', monthlyInterestAvg.toFixed(2));
+        }
+
+        // Select Term
+        function selectTerm(element, years) {
+            // Clear all selections
+            document.querySelectorAll('.term-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+
+            // Select clicked option
+            element.classList.add('selected');
+            selectedTerm = years;
+
+            // Enable next button
+            document.getElementById('termNextBtn').disabled = false;
+        }
+
+        // Generate Calendar - Fixed visibility
+        function generateCalendar() {
+            try {
+                const calendar = document.getElementById('calendar');
+                const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                    'July', 'August', 'September', 'October', 'November', 'December'];
+
+                // Update month display
+                const calendarMonth = document.getElementById('calendarMonth');
+                if (calendarMonth) {
+                    calendarMonth.textContent = monthNames[currentMonth] + ' ' + currentYear;
+                }
+
+                // Clear calendar
+                if (calendar) {
+                    calendar.innerHTML = '';
+
+                    // Add day headers
+                    const dayHeaders = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                    dayHeaders.forEach(day => {
+                        const dayHeader = document.createElement('div');
+                        dayHeader.className = 'calendar-day header';
+                        dayHeader.textContent = day;
+                        calendar.appendChild(dayHeader);
+                    });
+
+                    // Get first day of month
+                    const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+                    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0); // Reset time to start of day
+                    const minDate = new Date(today.getTime() + (45 * 24 * 60 * 60 * 1000)); // 45 days from today
+
+                    // Add empty cells for days before month starts
+                    for (let i = 0; i < firstDay; i++) {
+                        const emptyDay = document.createElement('div');
+                        emptyDay.className = 'calendar-day disabled';
+                        calendar.appendChild(emptyDay);
+                    }
+
+                    // Add days of month
+                    for (let day = 1; day <= daysInMonth; day++) {
+                        const dayElement = document.createElement('div');
+                        dayElement.className = 'calendar-day';
+                        dayElement.textContent = day;
+
+                        const currentDate = new Date(currentYear, currentMonth, day);
+                        currentDate.setHours(0, 0, 0, 0); // Reset time for comparison
+
+                        // Disable dates before 45 days from today
+                        if (currentDate < minDate) {
+                            dayElement.classList.add('disabled');
+                            dayElement.title = 'Date must be at least 45 days from today';
+                        } else {
+                            dayElement.onclick = function () { window.selectDate(this, day); };
+                            dayElement.style.cursor = 'pointer';
+
+                            // Highlight first available date
+                            if (currentDate.getTime() === minDate.getTime()) {
+                                dayElement.style.border = '2px solid #667eea';
+                            }
+                        }
+
+                        calendar.appendChild(dayElement);
+                    }
+                }
+            } catch (error) {
+                console.error('Error in generateCalendar:', error);
+            }
+        }
+
+        // Change Calendar Month
+        function changeMonth(direction) {
+            currentMonth += direction;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            } else if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            generateCalendar();
+        }
+
+        // Select Date
+        function selectDate(element, day) {
+            // Clear all selections
+            document.querySelectorAll('.calendar-day').forEach(day => {
+                day.classList.remove('selected');
+            });
+
+            // Select clicked day
+            element.classList.add('selected');
+            selectedDate = new Date(currentYear, currentMonth, day);
+
+            // Enable next button
+            document.getElementById('dateNextBtn').disabled = false;
+        }
+
+        // Navigate Steps - Made global with processing delay
+        window.goToStep = function (step) {
+            try {
+                console.log('Going to step:', step); // Debug log
+
+                // Special handling for going from step 4 to step 5
+                if (currentStep === 4 && step === 5) {
+                    // Show processing screen instead
+                    showProcessingScreen();
+                    return;
+                }
+
+                // Hide all steps including processing screen
+                document.querySelectorAll('.step').forEach(s => {
+                    s.classList.remove('active');
+                });
+                document.getElementById('processingScreen').classList.remove('active');
+
+                // Show requested step
+                const stepElement = document.getElementById('step' + step);
+                if (stepElement) {
+                    stepElement.classList.add('active');
+                }
+
+                // Update progress bar
+                const progress = (step / 5) * 100;
+                const progressBar = document.getElementById('progressBar');
+                if (progressBar) {
+                    progressBar.style.width = progress + '%';
+                }
+
+                currentStep = step;
+
+                // Initialize calendar if step 4
+                if (step === 4) {
+                    // Set calendar to show first month with available dates
+                    const today = new Date();
+                    const firstAvailableDate = new Date(today.getTime() + (45 * 24 * 60 * 60 * 1000));
+                    currentMonth = firstAvailableDate.getMonth();
+                    currentYear = firstAvailableDate.getFullYear();
+
+                    // Update the calendar note with the first available date
+                    const calendarNote = document.getElementById('calendarNote');
+                    if (calendarNote) {
+                        const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                            'July', 'August', 'September', 'October', 'November', 'December'];
+                        const formattedDate = `${monthNames[firstAvailableDate.getMonth()]} ${firstAvailableDate.getDate()}, ${firstAvailableDate.getFullYear()}`;
+                        calendarNote.innerHTML = `âš ï¸ Your first payment must be at least 45 days from today. <br>The earliest available date is <strong>${formattedDate}</strong>.`;
+                    }
+
+                    generateCalendar();
+                }
+
+                // Generate loan terms if step 3
+                if (step === 3) {
+                    generateLoanTerms();
+                }
+            } catch (error) {
+                console.error('Error in goToStep:', error);
+            }
+        }
+
+        // Show Processing Screen with animated steps
+        function showProcessingScreen() {
+            // Hide current step
+            document.querySelectorAll('.step').forEach(s => {
+                s.classList.remove('active');
+            });
+
+            // Show processing screen
+            const processingScreen = document.getElementById('processingScreen');
+            processingScreen.classList.add('active');
+
+            // Update progress bar to show we're between steps
+            const progressBar = document.getElementById('progressBar');
+            if (progressBar) {
+                progressBar.style.width = '90%';
+            }
+
+            // Reset all processing steps
+            document.querySelectorAll('.processing-step').forEach(step => {
+                step.classList.remove('active', 'complete');
+                step.querySelector('.processing-check').innerHTML = 'â‹¯';
+            });
+
+            // Animate through the processing steps
+            const steps = [
+                { id: 'proc1', duration: 3000 },
+                { id: 'proc2', duration: 4000 },
+                { id: 'proc3', duration: 3500 },
+                { id: 'proc4', duration: 4000 },
+                { id: 'proc5', duration: 3000 }
+            ];
+
+            let totalDelay = 0;
+
+            steps.forEach((step, index) => {
+                // Activate step
+                setTimeout(() => {
+                    const stepElement = document.getElementById(step.id);
+                    if (stepElement) {
+                        stepElement.classList.add('active');
+                        stepElement.querySelector('.processing-check').innerHTML = 'âŠ™';
+                    }
+                }, totalDelay);
+
+                // Complete step
+                setTimeout(() => {
+                    const stepElement = document.getElementById(step.id);
+                    if (stepElement) {
+                        stepElement.classList.remove('active');
+                        stepElement.classList.add('complete');
+                        stepElement.querySelector('.processing-check').innerHTML = 'âœ“';
+                    }
+                }, totalDelay + step.duration);
+
+                totalDelay += step.duration;
+            });
+
+            // After all steps complete, wait a moment then go to step 5
+            setTimeout(() => {
+                // Hide processing screen
+                processingScreen.classList.remove('active');
+
+                // Show step 5
+                const step5 = document.getElementById('step5');
+                if (step5) {
+                    step5.classList.add('active');
+                }
+
+                // Update progress
+                const progressBar = document.getElementById('progressBar');
+                if (progressBar) {
+                    progressBar.style.width = '100%';
+                }
+
+                currentStep = 5;
+
+                // Smooth scroll to top of step 5
+                step5.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            }, totalDelay + 2000); // Wait 2 seconds after last step completes
+        }
+
+        // Select Term - Made global
+        window.selectTerm = function (element, years) {
+            try {
+                // Clear all selections
+                document.querySelectorAll('.term-option').forEach(option => {
+                    option.classList.remove('selected');
+                });
+
+                // Select clicked option
+                element.classList.add('selected');
+                selectedTerm = years;
+
+                // Enable next button
+                const termNextBtn = document.getElementById('termNextBtn');
+                if (termNextBtn) {
+                    termNextBtn.disabled = false;
+                }
+            } catch (error) {
+                console.error('Error in selectTerm:', error);
+            }
+        }
+
+        // Select Date - Made global
+        window.selectDate = function (element, day) {
+            try {
+                // Clear all selections
+                document.querySelectorAll('.calendar-day').forEach(day => {
+                    day.classList.remove('selected');
+                });
+
+                // Select clicked day
+                element.classList.add('selected');
+                selectedDate = new Date(currentYear, currentMonth, day);
+
+                // Enable next button
+                const dateNextBtn = document.getElementById('dateNextBtn');
+                if (dateNextBtn) {
+                    dateNextBtn.disabled = false;
+                }
+            } catch (error) {
+                console.error('Error in selectDate:', error);
+            }
+        }
+
+        // Change Calendar Month - Made global
+        window.changeMonth = function (direction) {
+            try {
+                const today = new Date();
+                const minDate = new Date(today.getTime() + (45 * 24 * 60 * 60 * 1000));
+
+                // Calculate new month
+                let newMonth = currentMonth + direction;
+                let newYear = currentYear;
+
+                if (newMonth < 0) {
+                    newMonth = 11;
+                    newYear--;
+                } else if (newMonth > 11) {
+                    newMonth = 0;
+                    newYear++;
+                }
+
+                // Check if the new month has any available dates
+                const firstOfNewMonth = new Date(newYear, newMonth, 1);
+                const lastOfNewMonth = new Date(newYear, newMonth + 1, 0);
+
+                // Don't allow navigation to months that are entirely before the minimum date
+                if (lastOfNewMonth < minDate) {
+                    alert('No available dates in that month. Payments must be at least 45 days from today.');
+                    return;
+                }
+
+                // Prevent going too far in the future (optional - set reasonable limit)
+                const maxFutureDate = new Date(today.getTime() + (365 * 24 * 60 * 60 * 1000)); // 1 year max
+                if (firstOfNewMonth > maxFutureDate) {
+                    alert('Please select a date within the next 12 months.');
+                    return;
+                }
+
+                currentMonth = newMonth;
+                currentYear = newYear;
+                generateCalendar();
+            } catch (error) {
+                console.error('Error in changeMonth:', error);
+            }
+        }
+
+        // Generate Approval Code - Made global
+        window.generateApprovalCode = function () {
+            try {
+                const firstName = document.getElementById('firstName').value;
+                const lastName = document.getElementById('lastName').value;
+                const email = document.getElementById('email').value;
+                const phone = document.getElementById('phone').value;
+
+                if (!firstName || !lastName || !email || !phone) {
+                    alert('Please fill in all fields');
+                    return;
+                }
+
+                // Generate unique code
+                const code = 'PTL-' + Math.floor(Math.random() * 9000 + 1000) + '-TX';
+                document.getElementById('approvalCode').textContent = code;
+
+                // json object
+                try {
+                    // 1. Build JS object with the data you want
+                    const formData = new FormData();
+
+                    // Step 1 inputs
+                    formData.append('propertyTaxesOwed', document.getElementById('taxOwed').value);
+                    formData.append('county', document.getElementById('county').value);
+                    formData.append('address', document.getElementById('address').value);
+                    formData.append('homesteadStatus', homesteadStatus);
+
+                    // Birthdate (if applicable)
+                    const birthdateEl = document.getElementById('birthdate');
+                    if (birthdateEl && birthdateEl.value) {
+                        formData.append('birthdate', birthdateEl.value);
+                    }
+
+                    // Disability & bankruptcy
+                    formData.append('disabilityStatus', disabilityStatus);
+                    formData.append('bankruptcyStatus', bankruptcyStatus);
+
+                    // Savings & loan details (you already computed in calculateSavings)
+                    formData.append('selectedTermYears', selectedTerm);
+                    if (selectedDate) {
+                        formData.append('firstPaymentDate', selectedDate.toISOString());
+                    }
+
+                    // Lead form values
+                    formData.append('firstName', document.getElementById('firstName').value);
+                    formData.append('lastName', document.getElementById('lastName').value);
+                    formData.append('email', document.getElementById('email').value);
+                    formData.append('phone', document.getElementById('phone').value);
+
+                    // Append Approval Code
+                    formData.append('approvalCode', code);
+
+                    // Convert FormData to JS object
+                    const dataObj = Object.fromEntries(formData.entries());
+
+                    // Convert to JSON string
+                    const jsonString = JSON.stringify(dataObj, null, 2);
+
+                    // Print to console
+                    console.log('Approval Code Data:', jsonString);
+
+                    // Then continue with your existing logic to show approval code, etc
+                } catch (err) {
+                    console.error('Error building JSON data:', err);
+                }
+
+                // Show the approval box and other sections with animation
+                const sectionsToShow = [
+                    'approvalBox',
+                    'processTimeline',  // Show "What Happens Next" section
+                    'disclosures'
+                ];
+
+                sectionsToShow.forEach((sectionId, index) => {
+                    const section = document.getElementById(sectionId);
+                    if (section) {
+                        setTimeout(() => {
+                            section.style.display = 'block';
+                            section.style.animation = 'fadeIn 0.5s';
+                        }, index * 200); // Stagger the animations
+                    }
+                });
+
+                // Update the greeting to be more personal
+                const officerInfo = document.querySelector('.officer-info h3');
+                if (officerInfo) {
+                    officerInfo.innerHTML = `Congratulations, ${firstName}!`;
+                }
+
+                // Optionally hide or disable the form after submission
+                const submitButton = document.querySelector('.lead-form .action-btn');
+                if (submitButton) {
+                    submitButton.textContent = 'Code Generated âœ“';
+                    submitButton.disabled = true;
+                    submitButton.style.background = 'linear-gradient(135deg, #11998e 0%, #38ef7d 100%)';
+                }
+
+                // Log lead data for CRM integration
+                console.log('Lead captured:', {
+                    firstName: firstName,
+                    lastName: lastName,
+                    email: email,
+                    phone: phone,
+                    code: code,
+                    loanAmount: window.loanAmount,
+                    county: document.getElementById('county').value,
+                    address: document.getElementById('address').value,
+                    homestead: homesteadStatus,
+                    birthdate: homesteadStatus === 'yes' ? document.getElementById('birthdate').value : null,
+                    term: selectedTerm,
+                    startDate: selectedDate,
+                    timestamp: new Date().toISOString()
+                });
+
+                // Scroll to show the approval code
+                const approvalBox = document.getElementById('approvalBox');
+                if (approvalBox) {
+                    setTimeout(() => {
+                        approvalBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 600);
+                }
+
+                // Then scroll to show the "What Happens Next" section
+                const processTimeline = document.getElementById('processTimeline');
+                if (processTimeline) {
+                    setTimeout(() => {
+                        processTimeline.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 1200);
+                }
+
+                // Start 24-hour countdown timer
+                startCountdownTimer();
+
+            } catch (error) {
+                console.error('Error in generateApprovalCode:', error);
+            }
+        }
+
+        // Open Scheduler Function
+        window.openScheduler = function () {
+            // In production, this would open a scheduling widget or redirect to a booking page
+            alert('Opening scheduling system... (In production, this would open your booking calendar)');
+            // window.open('https://calendly.com/your-link', '_blank');
+        }
+
+        // Countdown Timer Function (optional enhancement)
+        function startCountdownTimer() {
+            const endTime = new Date().getTime() + (24 * 60 * 60 * 1000); // 24 hours from now
+
+            const updateTimer = setInterval(function () {
+                const now = new Date().getTime();
+                const timeLeft = endTime - now;
+
+                if (timeLeft <= 0) {
+                    clearInterval(updateTimer);
+                    // Handle expired code
+                    const approvalNote = document.querySelector('.approval-note');
+                    if (approvalNote) {
+                        approvalNote.innerHTML = '<strong>Code expired.</strong> Please generate a new code.';
+                    }
+                } else {
+                    // Update timer display (if you want to show it)
+                    const hours = Math.floor(timeLeft / (1000 * 60 * 60));
+                    const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                    // You could display this timer somewhere if desired
+                }
+            }, 60000); // Update every minute
+        }
+
+        // Download eBook - Made global
+        window.downloadEbook = function () {
+            try {
+                // Track download
+                console.log('eBook download initiated');
+
+                // In production, trigger actual download
+                alert('Thank you! Your Texas Property Tax Survival Guide is downloading...');
+
+                // Would redirect to actual PDF URL in production
+                // window.open('/ebooks/texas-property-tax-guide.pdf', '_blank');
+            } catch (error) {
+                console.error('Error in downloadEbook:', error);
+            }
+        }
+
+        // Countdown Timer to July 1st
+        function startDeadlineCountdown() {
+            const july1 = new Date(new Date().getFullYear(), 6, 1); // July 1st of current year
+            const now = new Date();
+
+            // If July 1st has passed this year, use next year's
+            if (now > july1) {
+                july1.setFullYear(july1.getFullYear() + 1);
+            }
+
+            function updateTimer() {
+                const now = new Date();
+                const timeLeft = july1 - now;
+
+                if (timeLeft > 0) {
+                    const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+
+                    const daysElement = document.getElementById('days');
+                    const hoursElement = document.getElementById('hours');
+                    const minutesElement = document.getElementById('minutes');
+
+                    if (daysElement) daysElement.textContent = days;
+                    if (hoursElement) hoursElement.textContent = hours;
+                    if (minutesElement) minutesElement.textContent = minutes;
+                }
+            }
+
+            updateTimer();
+            setInterval(updateTimer, 60000); // Update every minute
+        }
+
+        // Start countdown on page load
+        startDeadlineCountdown();
+
+        // Real-time Activity Notifications
+        const activityMessages = [
+            { location: 'Harris County', action: 'just saved', amount: '$3,240' },
+            { location: 'Dallas County', action: 'is reviewing their savings of', amount: '$2,890' },
+            { location: 'Travis County', action: 'just secured funding saving', amount: '$4,120' },
+            { location: 'Bexar County', action: 'started application to save', amount: '$2,450' },
+            { location: 'Fort Bend County', action: 'completed their loan saving', amount: '$3,780' },
+            { location: 'Collin County', action: 'is calculating savings of', amount: '$3,950' },
+            { location: 'Tarrant County', action: 'just avoided foreclosure saving', amount: '$5,200' },
+            { location: 'Williamson County', action: 'secured pre-approval saving', amount: '$2,680' }
+        ];
+
+        function showActivityNotification() {
+            const container = document.getElementById('activityNotifications');
+            if (!container) return;
+
+            // Random delay between notifications (30-90 seconds)
+            const delay = Math.random() * 60000 + 30000;
+
+            setTimeout(() => {
+                const activity = activityMessages[Math.floor(Math.random() * activityMessages.length)];
+                const minutesAgo = Math.floor(Math.random() * 15) + 2;
+
+                const notification = document.createElement('div');
+                notification.className = 'activity-notification';
+                notification.innerHTML = `
+                <div class="activity-icon">âœ“</div>
+                <div class="activity-content">
+                    <div class="activity-text">Someone in ${activity.location} ${activity.action} ${activity.amount}</div>
+                    <div class="activity-time">${minutesAgo} minutes ago</div>
+                </div>
+            `;
+
+                container.appendChild(notification);
+
+                // Remove notification after 5 seconds
+                setTimeout(() => {
+                    notification.remove();
+                }, 5000);
+
+                // Show next notification
+                showActivityNotification();
+            }, delay);
+        }
+
+        // Start showing activity notifications after page load
+        setTimeout(showActivityNotification, 5000);
+
+        // FAQ Toggle Function
+        window.toggleFAQ = function (element) {
+            const faqItem = element.parentElement;
+            const allItems = document.querySelectorAll('.faq-item');
+
+            // Close all other FAQs
+            allItems.forEach(item => {
+                if (item !== faqItem) {
+                    item.classList.remove('active');
+                }
+            });
+
+            // Toggle current FAQ
+            faqItem.classList.toggle('active');
+        }
+
+        // Exit Intent Detection
+        let exitIntentShown = false;
+
+        document.addEventListener('mouseout', function (e) {
+            // Only show on desktop, when mouse leaves viewport at the top
+            if (!exitIntentShown && e.clientY < 10 && currentStep === 1) {
+                showExitModal();
+                exitIntentShown = true;
+            }
+        });
+
+        // Also detect back button/navigation away
+        window.addEventListener('beforeunload', function (e) {
+            if (currentStep > 1 && currentStep < 5 && !exitIntentShown) {
+                e.preventDefault();
+                e.returnValue = 'You have unsaved progress. Are you sure you want to leave?';
+            }
+        });
+
+        function showExitModal() {
+            const modal = document.getElementById('exitModal');
+            if (modal) {
+                modal.classList.add('show');
+            }
+        }
+
+        window.closeExitModal = function () {
+            const modal = document.getElementById('exitModal');
+            if (modal) {
+                modal.classList.remove('show');
+            }
+        }
+
+        // Spanish Version Request
+        window.requestSpanishVersion = function () {
+            alert('La versiÃ³n en espaÃ±ol estarÃ¡ disponible pronto. Por favor llame al 1-800-555-0123 para asistencia en espaÃ±ol.');
+            // In production, could redirect to Spanish version or show language toggle
+        }
+
+        // Format currency inputs for new fields
+        function initializeAdditionalInputs() {
+            const propertyValueInput = document.getElementById('propertyValue');
+            if (propertyValueInput) {
+                propertyValueInput.addEventListener('input', function (e) {
+                    let value = e.target.value.replace(/[^\d.]/g, '');
+                    let parts = value.split('.');
+
+                    if (parts[0]) {
+                        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                    }
+
+                    if (parts[1] && parts[1].length > 2) {
+                        parts[1] = parts[1].substring(0, 2);
+                    }
+
+                    e.target.value = parts.join('.');
+                });
+            }
+        }
+
+        // Initialize additional inputs on DOM ready
+        document.addEventListener('DOMContentLoaded', function () {
+            initializeAdditionalInputs();
+        });
+
+        // Mobile Optimization - Phone number formatting
+        function formatPhoneNumber(input) {
+            const value = input.value.replace(/\D/g, '');
+            let formattedValue = '';
+
+            if (value.length > 0) {
+                formattedValue = '(' + value.substring(0, 3);
+            }
+            if (value.length > 3) {
+                formattedValue += ') ' + value.substring(3, 6);
+            }
+            if (value.length > 6) {
+                formattedValue += '-' + value.substring(6, 10);
+            }
+
+            input.value = formattedValue;
+        }
+
+        // Apply phone formatting to phone input
+        document.addEventListener('DOMContentLoaded', function () {
+            const phoneInput = document.getElementById('phone');
+            if (phoneInput) {
+                phoneInput.addEventListener('input', function () {
+                    formatPhoneNumber(this);
+                });
+            }
+        });
+
+        // Track form abandonment for analytics
+        let formInteractions = {
+            started: false,
+            fieldsCompleted: {},
+            abandonmentPoint: null,
+            timeOnPage: 0
+        };
+
+        // Track when user starts interacting
+        document.addEventListener('input', function (e) {
+            if (!formInteractions.started) {
+                formInteractions.started = true;
+                formInteractions.startTime = Date.now();
+            }
+
+            if (e.target.id) {
+                formInteractions.fieldsCompleted[e.target.id] = true;
+            }
+        });
+
+        // Track page time
+        setInterval(function () {
+            if (formInteractions.started) {
+                formInteractions.timeOnPage = Math.floor((Date.now() - formInteractions.startTime) / 1000);
+            }
+        }, 1000);
+
+        // Log abandonment data when user leaves
+        window.addEventListener('beforeunload', function () {
+            if (formInteractions.started && currentStep < 5) {
+                formInteractions.abandonmentPoint = 'Step ' + currentStep;
+                console.log('Form Abandonment Data:', formInteractions);
+                // In production, send this data to analytics
+            }
+        });
+
+        // Create simple global function references for HTML onclick handlers
+        // This ensures functions are accessible regardless of how they're called
+        function calculateSavings() { window.calculateSavings(); }
+        function selectHomestead(element, value) { window.selectHomestead(element, value); }
+        function selectDisability(element, value) { window.selectDisability(element, value); }
+        function selectBankruptcy(element, value) { window.selectBankruptcy(element, value); }
+        function checkAgeExemption() { window.checkAgeExemption(); }
+        function goToStep(step) { window.goToStep(step); }
+        function selectTerm(element, years) { window.selectTerm(element, years); }
+        function selectDate(element, day) { window.selectDate(element, day); }
+        function changeMonth(direction) { window.changeMonth(direction); }
+        function generateApprovalCode() { window.generateApprovalCode(); }
+        function downloadEbook() { window.downloadEbook(); }
+        function openScheduler() { window.openScheduler(); }
+
+        function initAutocomplete() {
+            const addressInput = document.getElementById('address');
+            if (!addressInput) return;
+
+            // built-in UI version:
+            const autocomplete = new google.maps.places.Autocomplete(addressInput, {
+                componentRestrictions: { country: 'us' },
+                types: ['address']
+            });
+            autocomplete.setFields(['formatted_address', 'place_id', 'geometry']);
+
+            autocomplete.addListener('place_changed', function () {
+                const place = autocomplete.getPlace();
+                if (!place.formatted_address) {
+                    // no selection
+                    return;
+                }
+                addressInput.value = place.formatted_address;
+                // you can store or use place.geometry.location etc
+                console.log('Selected place:', place);
+            });
+
+            // If you prefer custom dropdown version for “top 10 after 3 chars”:
+
+            const service = new google.maps.places.AutocompleteService();
+            addressInput.addEventListener('input', debounce(function () {
+                const val = addressInput.value;
+                if (val.length < 3) {
+                    // hide dropdown
+                    return;
+                }
+                service.getPlacePredictions({
+                    input: val,
+                    componentRestrictions: { country: 'us' }
+                }, (predictions, status) => {
+                    if (status !== google.maps.places.PlacesServiceStatus.OK || !predictions) return;
+                    const dropdown = document.getElementById('addressDropdown');
+                    dropdown.innerHTML = '';
+                    predictions.slice(0, 10).forEach(pred => {
+                        const item = document.createElement('div');
+                        item.textContent = pred.description;
+                        item.className = 'autocomplete-item';
+                        item.onclick = () => {
+                            addressInput.value = pred.description;
+                            dropdown.innerHTML = '';
+                            dropdown.style.display = 'none';
+                            // optionally get details via place_id
+                        };
+                        dropdown.appendChild(item);
+                    });
+                    dropdown.style.display = 'block';
+                });
+            }, 300));
+
+        }
+
+    </script>
+</body>
+
+</html>
